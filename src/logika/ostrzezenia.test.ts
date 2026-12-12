@@ -10,7 +10,7 @@ import type {
   PozaSezonem,
   Zamkniecie,
 } from "./region";
-import { ostrzezeniaDlaPunktu } from "./ostrzezenia";
+import { ostrzezeniaDlaPunktu, pozaSezonemWDniu } from "./ostrzezenia";
 
 function fakt<T>(wartosc: T | null): Fakt<T> {
   return { wartosc, zrodlo: "https://example.org", sprawdzono: "2026-12-01" };
@@ -229,6 +229,15 @@ describe("ostrzeżenia dla punktu planu", () => {
       ).toEqual([
         { rodzaj: "godziny-nieznane", tekst: "Godziny nieznane – otwarcie sezonu nieogłoszone" },
       ]);
+    });
+
+    it("mówi, czy dzień wypada poza sezonem (wtedy karta chowa cenę i godzinę biletu)", () => {
+      expect(pozaSezonemWDniu(sezonowaTrasa, "2026-12-20")).toBe(true);
+      expect(pozaSezonemWDniu(sezonowaTrasa, "2027-04-30")).toBe(true);
+      expect(pozaSezonemWDniu(sezonowaTrasa, "2027-05-15")).toBe(false);
+      expect(pozaSezonemWDniu(sezonowaTrasa, "2027-07-10")).toBe(false);
+      expect(pozaSezonemWDniu(atrakcja(), "2026-12-20")).toBe(false);
+      expect(pozaSezonemWDniu(undefined, "2026-12-20")).toBe(false);
     });
 
     it("w sezonie zwykłe ostrzeżenia", () => {

@@ -116,6 +116,12 @@ function tekstBiletuGodzinowego(punkt: Punkt): string | undefined {
   }
 }
 
+/** Dzień w okresie bez obsługi i biletów: karta nie pokazuje wtedy ceny ani godziny biletu. */
+export function pozaSezonemWDniu(atrakcja: Atrakcja | undefined, data: Data): boolean {
+  const pozaSezonem = atrakcja?.pozaSezonem?.wartosc;
+  return pozaSezonem ? wZakresieRoku(data.slice(5), pozaSezonem.od, pozaSezonem.do) : false;
+}
+
 export function ostrzezeniaDlaPunktu(
   punkt: Punkt,
   data: Data,
@@ -132,7 +138,7 @@ export function ostrzezeniaDlaPunktu(
   }
 
   const pozaSezonem = atrakcja.pozaSezonem?.wartosc;
-  if (pozaSezonem && wZakresieRoku(data.slice(5), pozaSezonem.od, pozaSezonem.do)) {
+  if (pozaSezonem && pozaSezonemWDniu(atrakcja, data)) {
     return ostrzezeniaPozaSezonem(pozaSezonem);
   }
 

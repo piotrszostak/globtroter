@@ -1,9 +1,10 @@
 <script lang="ts">
   import { opisRegionu } from "../dane/regiony";
   import { etykietaDnia, zakresDat } from "../logika/daty";
-  import { ostrzezeniaDlaPunktu } from "../logika/ostrzezenia";
+  import { ostrzezeniaDlaPunktu, pozaSezonemWDniu } from "../logika/ostrzezenia";
   import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
   import type { Podroz, Punkt } from "../logika/podroz";
+  import { tekstRokuDanych } from "../logika/rok-danych";
   import type { Atrakcja } from "../logika/region";
 
   type Wlasciwosci = {
@@ -26,15 +27,32 @@
   let nowaGodzina = $state("09:00");
   let nowyCzas = $state(60);
   let maBilet = $state(false);
+  let blad = $state<string | null>(null);
+
+  /** Zmiana planu, która może zostać odrzucona (np. czas 0 min): komunikat zamiast awarii ekranu. */
+  function sprobuj(zmiana: () => Podroz): boolean {
+    try {
+      onZmiana(zmiana());
+      blad = null;
+      return true;
+    } catch (wyjatek) {
+      blad = wyjatek instanceof Error ? wyjatek.message : String(wyjatek);
+      return false;
+    }
+  }
 
   const nowaAtrakcja = $derived(atrakcje.find((atrakcja) => atrakcja.id === nowaAtrakcjaId));
-  const nowaMaBiletGodzinowy = $derived(nowaAtrakcja?.bilet.wartosc?.rodzaj === "godzinowy");
+  const nowaMaBiletGodzinowy = $derived(
+    nowaAtrakcja?.bilet.wartosc?.rodzaj === "godzinowy" &&
+      !(dzien && pozaSezonemWDniu(nowaAtrakcja, dzien.data)),
+  );
 
   function atrakcjaPunktu(punkt: Punkt): Atrakcja | undefined {
     return atrakcje.find((atrakcja) => atrakcja.id === punkt.atrakcjaId);
   }
 
-  function cenaNormalna(atrakcja: Atrakcja | undefined): string | null {
+  function cenaNormalna(atrakcja: Atrakcja | undefined, data: string): string | null {
+    if (pozaSezonemWDniu(atrakcja, data)) return null;
     const cena = atrakcja?.ceny.wartosc?.[0];
     return cena ? `${cena.nazwa} ${cena.zl} zł` : null;
   }
@@ -44,7 +62,7 @@
     if (!dzien) return;
     const nazwa = nowaAtrakcja?.nazwa ?? nowaNazwa.trim();
     if (!nazwa) return;
-    onZmiana(
+    const dodany = sprobuj(() =>
       dodajPunkt(podroz, dzien.data, {
         nazwa,
         godzina: nowaGodzina,
@@ -53,18 +71,24 @@
         ...(nowaMaBiletGodzinowy && maBilet ? { godzinaBiletu: Number(nowaGodzina.slice(0, 2)) } : {}),
       }),
     );
+    if (!dodany) return;
     formularzOtwarty = false;
     nowaAtrakcjaId = "";
     nowaNazwa = "";
     maBilet = false;
   }
 
-  function zmienGodzine(punkt: Punkt, godzina: string) {
-    if (dzien && godzina) onZmiana(zmienGodzinePunktu(podroz, dzien.data, punkt.id, godzina));
+  function zmienGodzine(punkt: Punkt, pole: HTMLInputElement) {
+    const data = dzien?.data;
+    const godzina = pole.value;
+    const zmieniona =
+      data && godzina ? sprobuj(() => zmienGodzinePunktu(podroz, data, punkt.id, godzina)) : false;
+    if (!zmieniona) pole.value = punkt.godzina;
   }
 
   function usun(punkt: Punkt) {
-    if (dzien) onZmiana(usunPunkt(podroz, dzien.data, punkt.id));
+    const data = dzien?.data;
+    if (data) sprobuj(() => usunPunkt(podroz, data, punkt.id));
   }
 </script>
 
@@ -103,6 +127,10 @@
       {/each}
     </div>
 
+    {#if blad}
+      <p class="blad" role="alert">{blad}</p>
+    {/if}
+
     {#if !region?.dane}
       <p class="uwaga">Dla tego regionu nie ma jeszcze pliku z godzinami i zasadami atrakcji. Możesz dodawać własne punkty.</p>
     {/if}
@@ -114,14 +142,15 @@
         {#each dzien.punkty as punkt (punkt.id)}
           {@const atrakcja = atrakcjaPunktu(punkt)}
           {@const ostrzezenia = ostrzezeniaDlaPunktu(punkt, dzien.data, atrakcja)}
-          {@const cena = cenaNormalna(atrakcja)}
+          {@const cena = cenaNormalna(atrakcja, dzien.data)}
+          {@const rokDanych = tekstRokuDanych(atrakcja, dzien.data)}
           <li class="punkt">
             <input
               class="godzina"
               type="time"
               value={punkt.godzina}
               aria-label={`Godzina: ${punkt.nazwa}`}
-              onchange={(zdarzenie) => zmienGodzine(punkt, zdarzenie.currentTarget.value)}
+              onchange={(zdarzenie) => zmienGodzine(punkt, zdarzenie.currentTarget)}
             />
             <span class="kropka" aria-hidden="true"></span>
             <div class="karta">
@@ -129,13 +158,16 @@
                 <span class="nazwa">{punkt.nazwa}</span>
                 <span class="czas">{punkt.czasMinut} min</span>
               </div>
-              {#if ostrzezenia.length > 0 || cena}
+              {#if ostrzezenia.length > 0 || cena || rokDanych}
                 <ul class="chipy">
                   {#each ostrzezenia as ostrzezenie (ostrzezenie.rodzaj)}
                     <li class="chip ostrzezenie" data-rodzaj={ostrzezenie.rodzaj}>{ostrzezenie.tekst}</li>
                   {/each}
                   {#if cena}
                     <li class="chip">{cena}</li>
+                  {/if}
+                  {#if rokDanych}
+                    <li class="chip">{rokDanych}</li>
                   {/if}
                 </ul>
               {/if}
@@ -305,6 +337,16 @@
     font-size: 14px;
     line-height: 1.45;
     color: var(--tekst-cichy);
+  }
+
+  .blad {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fde2df;
+    color: #7a1d12;
+    font-size: 14px;
+    line-height: 1.45;
   }
 
   .uwaga {
