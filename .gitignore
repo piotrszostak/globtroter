@@ -21,3 +21,6 @@ key.properties
 node_modules/
 dist/
 .npm-cache/
+
+# Pliki map regionów (duże; odtwarzanie: docs/plany/mapa.md)
+public/mapy/

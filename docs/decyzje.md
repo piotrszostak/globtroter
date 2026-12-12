@@ -53,3 +53,9 @@ Założenia (agent):
 - Uszkodzony albo nieznany zapis jest pomijany przy starcie, a aplikacja mówi, ile pominęła; pozostałe podróże się wczytują. (założenie)
 - Okna otwarcia tras PNGS zaczynają się od 1.06 (Szczeliniec) i 15.06 (Błędne Skały), bo data otwarcia sezonu 2027 nie jest ogłoszona; wcześniej planer pokaże „Brak godzin otwarcia w tym terminie”. (założenie, do uzupełnienia po ogłoszeniu sezonu)
 - Kopalnia Złota: godziny 09:15–16:00 przez cały rok, bo strona podaje sprzeczne dane. (założenie)
+
+## 2026-12-12 · Biblioteka mapy (plaster „Mapa”)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Wyświetlanie mapy | maplibre-gl 6.22.0 + pmtiles 4.5.0 (obie BSD-3) | Mapa wektorowa z jednego pliku regionu, ostra przy powiększaniu, kolory z makiety; ta sama rodzina co MapLibre Native w wersji natywnej | Leaflet 1.9.4 + protomaps-leaflet (wydania z 2023 i 2025, wolniejsze rysowanie); własne rysowanie kafli |

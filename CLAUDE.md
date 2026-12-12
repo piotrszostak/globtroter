@@ -28,6 +28,7 @@ Pułapki:
 - TypeScript zostaje na 6.x, dopóki svelte-check nie wspiera 7.0 (wspiera od 7.1).
 - Oxfmt formatuje tylko pliki z komendy `formatuj`; bez ścieżek przeformatowałby dokumenty i pliki startera.
 - Dane zapisywane do IndexedDB trzymaj w `$state.raw` (albo zapisuj `$state.snapshot`): głębokie proxy z `$state` nie przejdą przez kopiowanie do bazy.
+- Pliki map regionów (`public/mapy/*.pmtiles`) są poza gitem; brak pliku po klonie → odtworzyć komendą z `docs/plany/mapa.md`.
 - Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
 
 # Jak ze mną pracować
