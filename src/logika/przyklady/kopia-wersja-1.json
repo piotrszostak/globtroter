@@ -1,0 +1,61 @@
+{
+  "rodzaj": "globtroter-kopia",
+  "wersjaKopii": 1,
+  "utworzono": "2026-12-12T10:00:00.000Z",
+  "podroze": [
+    {
+      "wersjaFormatu": 1,
+      "podroz": {
+        "id": "przyklad-dolina-klodzka",
+        "nazwa": "Dolina Kłodzka",
+        "regionId": "dolina-klodzka",
+        "dni": [
+          {
+            "data": "2027-06-12",
+            "punkty": []
+          },
+          {
+            "data": "2027-06-13",
+            "punkty": [
+              {
+                "id": "p1",
+                "atrakcjaId": "szczeliniec-wielki",
+                "nazwa": "Szczeliniec Wielki",
+                "godzina": "09:00",
+                "czasMinut": 120,
+                "godzinaBiletu": 9
+              },
+              {
+                "id": "p2",
+                "nazwa": "Obiad w Karłowie",
+                "godzina": "14:00",
+                "czasMinut": 60
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "wersjaFormatu": 1,
+      "podroz": {
+        "id": "przyklad-hel",
+        "nazwa": "Hel w sierpniu",
+        "regionId": "polwysep-helski",
+        "dni": [
+          {
+            "data": "2027-08-02",
+            "punkty": [
+              {
+                "id": "p1",
+                "nazwa": "Spacer po porcie",
+                "godzina": "10:30",
+                "czasMinut": 90
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

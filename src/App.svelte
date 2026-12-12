@@ -49,6 +49,10 @@
     otwartaId = podroz.id;
     void zapisz(podroz);
   }
+
+  function dodajWczytane(wczytane: Podroz[]) {
+    for (const podroz of wczytane) void zapisz(podroz);
+  }
 </script>
 
 {#if bladZapisu || jestNowaWersja}
@@ -65,7 +69,7 @@
 {#if otwarta}
   <PlanDnia podroz={otwarta} onZmiana={zapisz} onWroc={() => (otwartaId = null)} />
 {:else}
-  <ListaPodrozy {podroze} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} />
+  <ListaPodrozy {podroze} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}
 
 <style>

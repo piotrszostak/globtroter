@@ -1,6 +1,7 @@
 <script lang="ts">
   import { REGIONY, opisRegionu } from "../dane/regiony";
   import { zakresDat } from "../logika/daty";
+  import { kopiaZPodrozy, nazwaPlikuKopii, odczytajKopie, opisWczytania } from "../logika/kopia-podrozy";
   import { liczbaZRzeczownikiem } from "../logika/odmiana";
   import { utworzPodroz } from "../logika/plan";
   import type { Podroz } from "../logika/podroz";
@@ -9,9 +10,10 @@
     podroze: Podroz[];
     onOtworz: (id: string) => void;
     onUtworz: (podroz: Podroz) => void;
+    onWczytaj: (podroze: Podroz[]) => void;
   };
 
-  let { podroze, onOtworz, onUtworz }: Wlasciwosci = $props();
+  let { podroze, onOtworz, onUtworz, onWczytaj }: Wlasciwosci = $props();
 
   const DNI = { jeden: "dzień", kilka: "dni", wiele: "dni" };
   const PUNKTY = { jeden: "punkt", kilka: "punkty", wiele: "punktów" };
@@ -22,6 +24,8 @@
   let dataOd = $state("");
   let dataDo = $state("");
   let bladFormularza = $state<string | null>(null);
+  let komunikatKopii = $state<{ tekst: string; blad: boolean } | null>(null);
+  let wyborPliku = $state<HTMLInputElement>();
 
   function liczbaPunktow(podroz: Podroz): number {
     return podroz.dni.reduce((suma, dzien) => suma + dzien.punkty.length, 0);
@@ -31,6 +35,50 @@
     const pierwszy = podroz.dni[0];
     const ostatni = podroz.dni.at(-1);
     return pierwszy && ostatni ? zakresDat(pierwszy.data, ostatni.data) : "bez dat";
+  }
+
+  function zapiszKopie() {
+    const teraz = new Date();
+    const plik = new Blob([JSON.stringify(kopiaZPodrozy(podroze, teraz), null, 2)], {
+      type: "application/json",
+    });
+    const adres = URL.createObjectURL(plik);
+    const link = document.createElement("a");
+    link.href = adres;
+    link.download = nazwaPlikuKopii(teraz);
+    link.click();
+    // Zwolnienie od razu po kliknięciu potrafi przerwać pobieranie w części przeglądarek.
+    setTimeout(() => URL.revokeObjectURL(adres), 1000);
+    komunikatKopii = null;
+  }
+
+  async function wczytajPlik(zdarzenie: Event & { currentTarget: HTMLInputElement }) {
+    const pole = zdarzenie.currentTarget;
+    const plik = pole.files?.[0];
+    // Bez czyszczenia ponowny wybór tego samego pliku nie wywołałby zdarzenia.
+    pole.value = "";
+    if (!plik) return;
+    let tekst: string;
+    try {
+      tekst = await plik.text();
+    } catch {
+      komunikatKopii = { tekst: "Nie udało się odczytać pliku.", blad: true };
+      return;
+    }
+    const wynik = odczytajKopie(
+      tekst,
+      podroze.map(({ id }) => id),
+      () => crypto.randomUUID(),
+    );
+    if ("blad" in wynik) {
+      komunikatKopii = { tekst: wynik.blad, blad: true };
+      return;
+    }
+    onWczytaj(wynik.podroze);
+    komunikatKopii = {
+      tekst: opisWczytania({ dodane: wynik.podroze.length, uszkodzone: wynik.uszkodzone }),
+      blad: false,
+    };
   }
 
   function utworz(zdarzenie: SubmitEvent) {
@@ -115,6 +163,28 @@
           </li>
         {/each}
       </ul>
+    {/if}
+
+    {#if !formularzOtwarty}
+      <section class="kopia" aria-labelledby="tytul-kopii">
+        <h2 id="tytul-kopii" class="tytul-kopii">Kopia w pliku</h2>
+        <div class="przyciski-kopii">
+          {#if podroze.length > 0}
+            <button type="button" class="przycisk-drugi" onclick={zapiszKopie}>Zapisz kopię do pliku</button>
+          {/if}
+          <button type="button" class="przycisk-drugi" onclick={() => wyborPliku?.click()}>Wczytaj z pliku</button>
+          <input
+            bind:this={wyborPliku}
+            class="schowany"
+            type="file"
+            accept=".json,application/json"
+            tabindex="-1"
+            aria-hidden="true"
+            onchange={wczytajPlik}
+          />
+        </div>
+        <p class="komunikat-kopii" class:blad-kopii={komunikatKopii?.blad} role="status">{komunikatKopii?.tekst ?? ""}</p>
+      </section>
     {/if}
   </section>
 
@@ -238,6 +308,50 @@
     color: #22574f;
     font-size: 11px;
     font-weight: 600;
+  }
+
+  .kopia {
+    margin-block-start: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tytul-kopii {
+    font-size: 15px;
+    color: var(--tekst-cichy);
+  }
+
+  .przyciski-kopii {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .przyciski-kopii .przycisk-drugi {
+    flex: 1 1 160px;
+    block-size: auto;
+    min-block-size: 48px;
+    padding-block: 8px;
+  }
+
+  .schowany {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .komunikat-kopii {
+    margin: 0;
+    font-size: 14px;
+    color: var(--tekst);
+  }
+
+  .komunikat-kopii.blad-kopii {
+    color: #9b2c1f;
   }
 
   .formularz {

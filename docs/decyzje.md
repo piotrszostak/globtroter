@@ -101,3 +101,10 @@ Założenia (agent):
 - Zakres poza sezonem tylko ze źródła: Błędne Skały 12.11–30.04 (FAQ: droga zamknięta listopad–kwiecień), Szczeliniec 12.11–31.12 (od 1.01 do otwarcia sezonu źródła milczą). Dni bez godzin przed ogłoszonym otwarciem sezonu: chip „Godziny nieznane – otwarcie sezonu nieogłoszone”. (założenie)
 - Gdy źródło podaje ostatnie wejście (Jaskinia, Kopalnia), sprawdzamy tylko godzinę wejścia, nie koniec zwiedzania. Powód: godziny wyjścia źródła nie podają.
 - Okno wjazdu Błędnych Skał: tekst „Autem na parking górny: wjazd :00–:15”, nadal tylko gdy godzina wypada poza oknem; bez nowego pola w zapisie podróży. Odrzucone: pole „dojazd autem” w punkcie (zmiana formatu zapisu). (założenie: chip tylko poza oknem, bo chipy znaczą problem)
+
+## 2026-12-12 · Kopia podróży w pliku
+
+- Na liście podróży „Zapisz kopię do pliku” (jeden plik `globtroter-kopia-RRRR-MM-DD.json` ze wszystkimi podróżami) i „Wczytaj z pliku”. Powód: podróże są tylko w pamięci przeglądarki; wyczyszczenie danych albo odinstalowanie je kasuje.
+- Ta sama podróż już w aplikacji → dodawana jako „Nazwa (kopia)” z nowym id (wybór użytkownika). Odrzucone: zastąpienie obecnej, pominięcie istniejących.
+- Format pliku: `{ rodzaj: "globtroter-kopia", wersjaKopii: 1, utworzono, podroze: [zapis podróży jak w bazie] }`; przyjmowany też plik z jedną podróżą. Uszkodzone podróże pomijane i liczone. Stały przykład: `src/logika/przyklady/kopia-wersja-1.json`. (założenie)
+- Bez podróży przycisk „Zapisz kopię” jest schowany; „Wczytaj z pliku” zostaje (nowy telefon). (założenie)
