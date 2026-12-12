@@ -59,3 +59,10 @@ Założenia (agent):
 | Temat | Decyzja | Powód | Odrzucone |
 |---|---|---|---|
 | Wyświetlanie mapy | maplibre-gl 6.22.0 + pmtiles 4.5.0 (obie BSD-3) | Mapa wektorowa z jednego pliku regionu, ostra przy powiększaniu, kolory z makiety; ta sama rodzina co MapLibre Native w wersji natywnej | Leaflet 1.9.4 + protomaps-leaflet (wydania z 2023 i 2025, wolniejsze rysowanie); własne rysowanie kafli |
+
+## 2026-12-12 · Poprawki po przeglądzie projektu
+
+Założenia (agent):
+- Zmiana planu od razu zmienia stan aplikacji, a zapisy do bazy idą po kolei; gdy zapis się nie uda, zmiana zostaje na ekranie z komunikatem błędu. (założenie)
+- Odczyt zapisu: czas punktu to liczba całkowita od 1 minuty (bez górnej granicy), godzina biletu 0–23, daty dni bez powtórzeń; inny zapis liczy się jako uszkodzony. (założenie)
+- Aplikacja przy każdym starcie prosi o trwałe miejsce (`navigator.storage.persist()`), bez komunikatu na ekranie. (założenie)
