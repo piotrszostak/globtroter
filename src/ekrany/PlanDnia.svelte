@@ -2,6 +2,7 @@
   import { opisRegionu } from "../dane/regiony";
   import { etykietaDnia, zakresDat } from "../logika/daty";
   import { ostrzezeniaDlaPunktu, pozaSezonemWDniu } from "../logika/ostrzezenia";
+  import { tekstSprawdzenia, wierszeKarty } from "../logika/karta-atrakcji";
   import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
   import type { Podroz, Punkt } from "../logika/podroz";
   import { tekstRokuDanych } from "../logika/rok-danych";
@@ -28,6 +29,26 @@
   let nowyCzas = $state(60);
   let maBilet = $state(false);
   let blad = $state<string | null>(null);
+  let rozwinietyPunktId = $state<string | null>(null);
+  let otwarteSzczegoly = $state<string | null>(null);
+
+  function przelaczKarte(punktId: string) {
+    rozwinietyPunktId = rozwinietyPunktId === punktId ? null : punktId;
+    otwarteSzczegoly = null;
+  }
+
+  function nazwaZrodla(adres: string): string {
+    try {
+      return new URL(adres).hostname.replace(/^www\./, "");
+    } catch {
+      return adres;
+    }
+  }
+
+  function dataPolska(data: string): string {
+    const [rok, miesiac, dzien] = data.split("-");
+    return `${dzien}.${miesiac}.${rok}`;
+  }
 
   /** Zmiana planu, która może zostać odrzucona (np. czas 0 min): komunikat zamiast awarii ekranu. */
   function sprobuj(zmiana: () => Podroz): boolean {
@@ -154,10 +175,23 @@
             />
             <span class="kropka" aria-hidden="true"></span>
             <div class="karta">
-              <div class="wiersz">
-                <span class="nazwa">{punkt.nazwa}</span>
-                <span class="czas">{punkt.czasMinut} min</span>
-              </div>
+              {#if atrakcja}
+                <button
+                  type="button"
+                  class="wiersz rozwin"
+                  aria-expanded={rozwinietyPunktId === punkt.id}
+                  aria-controls={`szczegoly-${punkt.id}`}
+                  onclick={() => przelaczKarte(punkt.id)}
+                >
+                  <span class="nazwa">{punkt.nazwa}</span>
+                  <span class="czas">{punkt.czasMinut} min</span>
+                </button>
+              {:else}
+                <div class="wiersz">
+                  <span class="nazwa">{punkt.nazwa}</span>
+                  <span class="czas">{punkt.czasMinut} min</span>
+                </div>
+              {/if}
               {#if ostrzezenia.length > 0 || cena || rokDanych}
                 <ul class="chipy">
                   {#each ostrzezenia as ostrzezenie (ostrzezenie.rodzaj)}
@@ -170,6 +204,38 @@
                     <li class="chip">{rokDanych}</li>
                   {/if}
                 </ul>
+              {/if}
+              {#if atrakcja && rozwinietyPunktId === punkt.id}
+                <div class="dane" id={`szczegoly-${punkt.id}`}>
+                  {#each wierszeKarty(atrakcja, dzien.data) as wiersz (wiersz.etykieta)}
+                    {@const klucz = `${punkt.id}:${wiersz.etykieta}`}
+                    <div class="dana">
+                      <span class="etykieta">{wiersz.etykieta}</span>
+                      <span class="tekst-danej">{wiersz.tekst}</span>
+                      <button
+                        type="button"
+                        class="info"
+                        aria-label={`Źródło i uwagi: ${wiersz.etykieta}`}
+                        aria-expanded={otwarteSzczegoly === klucz}
+                        onclick={() => (otwarteSzczegoly = otwarteSzczegoly === klucz ? null : klucz)}
+                      >i</button>
+                      {#if otwarteSzczegoly === klucz}
+                        <div class="szczegol">
+                          {#each wiersz.uwagi as uwaga (uwaga)}
+                            <p>{uwaga}</p>
+                          {/each}
+                          {#each wiersz.zrodla as zrodlo (zrodlo.adres)}
+                            <p class="zrodlo">
+                              <a href={zrodlo.adres} target="_blank" rel="noopener noreferrer">{nazwaZrodla(zrodlo.adres)}</a>
+                              · sprawdzono {dataPolska(zrodlo.sprawdzono)}
+                            </p>
+                          {/each}
+                        </div>
+                      {/if}
+                    </div>
+                  {/each}
+                  <p class="sprawdzono">{tekstSprawdzenia(atrakcja)}</p>
+                </div>
               {/if}
               <button type="button" class="usun" aria-label={`Usuń: ${punkt.nazwa}`} onclick={() => usun(punkt)}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -421,6 +487,91 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .rozwin {
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .dane {
+    margin: 10px -32px 0 0;
+  }
+
+  .dane > .sprawdzono {
+    margin-inline-end: 32px;
+  }
+
+  .dana {
+    display: grid;
+    grid-template-columns: 1fr 32px;
+    gap: 0 8px;
+    align-items: start;
+    padding: 8px 0;
+    border-block-start: 1px solid #ece8de;
+  }
+
+  .etykieta {
+    grid-column: 1;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tekst-cichy);
+  }
+
+  .tekst-danej {
+    grid-column: 1;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .info {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    inline-size: 32px;
+    block-size: 32px;
+    margin-block: -4px;
+    border: 1px solid #c9d3d0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--granat);
+    font: 600 14px var(--font-tytul);
+  }
+
+  .info[aria-expanded="true"] {
+    background: var(--granat);
+    color: #fff;
+  }
+
+  .szczegol {
+    grid-column: 1 / 3;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--tekst-cichy);
+  }
+
+  .szczegol p {
+    margin: 4px 0 0;
+  }
+
+  .zrodlo a {
+    color: var(--granat);
+  }
+
+  .sprawdzono {
+    margin: 0;
+    padding-block-start: 8px;
+    border-block-start: 1px solid #ece8de;
+    font-size: 12px;
+    color: var(--tekst-cichy);
   }
 
   .nazwa {

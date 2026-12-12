@@ -118,3 +118,8 @@ Założenia (agent):
 | Karta poza sezonem | Cena i pytanie o godzinę biletu schowane; wracają, gdy dzień jest w sezonie | Karta nie przeczy sama sobie | Wyszarzyć z dopiskiem „w sezonie” |
 | Rozwinięta karta atrakcji | Godziny, ceny, limity, zasady i uwagi; przy każdej grupie źródło i data sprawdzenia | W terenie nie trzeba szukać strony | Tylko zasady i źródło |
 | Dane z innego roku | Szary chip „dane z 2026”, gdy rok dnia planu różni się od roku sprawdzenia | Uczciwie, bez zgadywania nowych cen | Jedna uwaga na podróż; nic |
+
+## 2026-12-12 · Rozwinięta karta atrakcji (/prototyp)
+
+- Układ „tabelka + i”: po stuknięciu w kartę wiersze Godziny (dnia z planu), Bilety, Wejście, Dojazd, Zasady, po jednej linijce; uwagi i źródło wiersza po stuknięciu „i”; pod spodem data sprawdzenia. Powód: krótko na telefonie w terenie, źródło o jedno stuknięcie. Odrzucone: sekcje z pełnymi godzinami sezonu i źródłem pod każdą (długa karta).
+- Wiersz „Godziny” pokazuje godziny dnia z planu, nie cały sezon. Poza sezonem wiersza „Bilety” nie ma (zgodnie z decyzją „Plan rozwoju”). Fakt, którego źródło nie podaje: „Nie podano”, a w szczegółach, czego szukano. (założenie)

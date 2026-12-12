@@ -62,13 +62,25 @@ function tekstZamkniecia(zamkniecie: Zamkniecie, data: Data): string | undefined
   }
 }
 
+/** Tekst pierwszego zamknięcia, które obejmuje ten dzień. */
+export function zamkniecieWDniu(atrakcja: Atrakcja, data: Data): string | undefined {
+  return (atrakcja.zamkniecia.wartosc ?? [])
+    .map((zamkniecie) => tekstZamkniecia(zamkniecie, data))
+    .find((tekst) => tekst !== undefined);
+}
+
+/** Okno godzin sezonu, w które wypada dzień. */
+export function oknoWDniu(okna: OknoOtwarcia[], data: Data): OknoOtwarcia | undefined {
+  return okna.find((kandydat) => wZakresieRoku(data.slice(5), kandydat.od, kandydat.do));
+}
+
 function ostrzezeniaGodzin(
   punkt: Punkt,
   okna: OknoOtwarcia[],
   data: Data,
   otwarcieSezonuNieznane: boolean,
 ): Ostrzezenie[] {
-  const okno = okna.find((kandydat) => wZakresieRoku(data.slice(5), kandydat.od, kandydat.do));
+  const okno = oknoWDniu(okna, data);
   if (!okno) {
     return otwarcieSezonuNieznane
       ? [{ rodzaj: "godziny-nieznane", tekst: "Godziny nieznane – otwarcie sezonu nieogłoszone" }]
@@ -129,12 +141,9 @@ export function ostrzezeniaDlaPunktu(
 ): Ostrzezenie[] {
   if (!atrakcja) return [];
 
-  const tekstyZamkniecia = (atrakcja.zamkniecia.wartosc ?? [])
-    .map((zamkniecie) => tekstZamkniecia(zamkniecie, data))
-    .filter((tekst) => tekst !== undefined);
-  const [pierwszyTekstZamkniecia] = tekstyZamkniecia;
-  if (pierwszyTekstZamkniecia !== undefined) {
-    return [{ rodzaj: "zamkniete", tekst: pierwszyTekstZamkniecia }];
+  const tekstZamknieciaDnia = zamkniecieWDniu(atrakcja, data);
+  if (tekstZamknieciaDnia !== undefined) {
+    return [{ rodzaj: "zamkniete", tekst: tekstZamknieciaDnia }];
   }
 
   const pozaSezonem = atrakcja.pozaSezonem?.wartosc;

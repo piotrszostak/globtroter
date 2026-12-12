@@ -1,6 +1,7 @@
 import type { Atrakcja, Data, Fakt } from "./region";
 
-function faktyAtrakcji(atrakcja: Atrakcja): Fakt<unknown>[] {
+/** Wszystkie fakty atrakcji, także opcjonalne i zasady. */
+export function faktyAtrakcji(atrakcja: Atrakcja): Fakt<unknown>[] {
   return [
     atrakcja.godziny,
     atrakcja.zamkniecia,
