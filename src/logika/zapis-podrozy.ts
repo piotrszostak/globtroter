@@ -30,8 +30,18 @@ function odczytajPodroz(obiekt: Obiekt): Podroz {
     id: wymagajTekstu(obiekt.id, "podroz.id"),
     nazwa: wymagajTekstu(obiekt.nazwa, "podroz.nazwa"),
     regionId: wymagajTekstu(obiekt.regionId, "podroz.regionId"),
-    dni: dni.map((dzien) => odczytajDzien(wymagajObiektu(dzien, "dzien"))),
+    dni: bezPowtorzonychDat(dni.map((dzien) => odczytajDzien(wymagajObiektu(dzien, "dzien")))),
   };
+}
+
+/** Dwa dni o tej samej dacie sprawiłyby, że zmiana planu jednego dnia trafi do obu. */
+function bezPowtorzonychDat(dni: Dzien[]): Dzien[] {
+  const widziane = new Set<string>();
+  for (const { data } of dni) {
+    if (widziane.has(data)) throw new Error(`Zapis podróży: dzień ${data} występuje dwa razy`);
+    widziane.add(data);
+  }
+  return dni;
 }
 
 function odczytajDzien(obiekt: Obiekt): Dzien {
@@ -49,12 +59,12 @@ function odczytajPunkt(obiekt: Obiekt): Punkt {
     id: wymagajTekstu(obiekt.id, "punkt.id"),
     nazwa: wymagajTekstu(obiekt.nazwa, "punkt.nazwa"),
     godzina,
-    czasMinut: wymagajLiczby(obiekt.czasMinut, "punkt.czasMinut"),
+    czasMinut: wymagajCalkowitej(obiekt.czasMinut, "punkt.czasMinut", 1, Infinity),
   };
   if (obiekt.atrakcjaId !== undefined)
     punkt.atrakcjaId = wymagajTekstu(obiekt.atrakcjaId, "punkt.atrakcjaId");
   if (obiekt.godzinaBiletu !== undefined)
-    punkt.godzinaBiletu = wymagajLiczby(obiekt.godzinaBiletu, "punkt.godzinaBiletu");
+    punkt.godzinaBiletu = wymagajCalkowitej(obiekt.godzinaBiletu, "punkt.godzinaBiletu", 0, 23);
   return punkt;
 }
 
@@ -71,8 +81,14 @@ function wymagajTekstu(wartosc: unknown, pole: string): string {
   return wartosc;
 }
 
-function wymagajLiczby(wartosc: unknown, pole: string): number {
+function wymagajCalkowitej(wartosc: unknown, pole: string, od: number, do_: number): number {
   if (typeof wartosc !== "number" || !Number.isFinite(wartosc))
     throw new Error(`Zapis podróży: pole ${pole} nie jest liczbą`);
+  if (!Number.isInteger(wartosc) || wartosc < od || wartosc > do_) {
+    const zakres = do_ === Infinity ? `co najmniej ${od}` : `od ${od} do ${do_}`;
+    throw new Error(
+      `Zapis podróży: pole ${pole} ma wartość ${wartosc}, a powinno być liczbą całkowitą ${zakres}`,
+    );
+  }
   return wartosc;
 }

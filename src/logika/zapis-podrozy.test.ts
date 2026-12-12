@@ -40,4 +40,41 @@ describe("zapis podróży", () => {
     if (punkt) delete punkt.godzina;
     expect(() => podrozZDokumentu(bezGodziny)).toThrow();
   });
+
+  it("odrzuca czas punktu, który nie jest dodatnią liczbą całkowitą minut", () => {
+    for (const czasMinut of [0, -30, 90.5]) {
+      expect(() => podrozZDokumentu(zPierwszymPunktem({ czasMinut }))).toThrow(
+        /Zapis podróży: .*czasMinut/,
+      );
+    }
+  });
+
+  it("odrzuca godzinę biletu spoza 0–23 albo niecałkowitą", () => {
+    for (const godzinaBiletu of [-1, 24, 9.5]) {
+      expect(() => podrozZDokumentu(zPierwszymPunktem({ godzinaBiletu }))).toThrow(
+        /Zapis podróży: .*godzinaBiletu/,
+      );
+    }
+  });
+
+  it("przyjmuje skrajne godziny biletu 0 i 23", () => {
+    for (const godzinaBiletu of [0, 23]) {
+      const podroz = podrozZDokumentu(zPierwszymPunktem({ godzinaBiletu }));
+      expect(podroz.dni[1]?.punkty[0]?.godzinaBiletu).toBe(godzinaBiletu);
+    }
+  });
+
+  it("odrzuca dwa dni o tej samej dacie", () => {
+    const zapis = structuredClone(przykladWersja1);
+    const drugiDzien = zapis.podroz.dni[1];
+    if (drugiDzien) drugiDzien.data = "2027-06-12";
+    expect(() => podrozZDokumentu(zapis)).toThrow(/Zapis podróży: .*2027-06-12/);
+  });
 });
+
+function zPierwszymPunktem(zmiana: { czasMinut?: number; godzinaBiletu?: number }) {
+  const zapis = structuredClone(przykladWersja1);
+  const punkt = zapis.podroz.dni[1]?.punkty[0];
+  if (punkt) Object.assign(punkt, zmiana);
+  return zapis;
+}
