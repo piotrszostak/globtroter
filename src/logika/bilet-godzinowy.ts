@@ -7,7 +7,7 @@ export type StanBiletuGodzinowego = "za-wczesnie" | "wejscie" | "tylko-przez-kas
 
 const FORMAT_GODZINY = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-function minutyOdPolnocy(godzina: string): number {
+export function minutyOdPolnocy(godzina: string): number {
   const dopasowanie = FORMAT_GODZINY.exec(godzina);
   if (!dopasowanie) {
     throw new Error(`Godzina musi mieć format GG:MM, dostałem: ${godzina}`);

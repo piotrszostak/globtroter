@@ -1,0 +1,544 @@
+<script lang="ts">
+  import { opisRegionu } from "../dane/regiony";
+  import { etykietaDnia, zakresDat } from "../logika/daty";
+  import { ostrzezeniaDlaPunktu } from "../logika/ostrzezenia";
+  import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
+  import type { Podroz, Punkt } from "../logika/podroz";
+  import type { Atrakcja } from "../logika/region";
+
+  type Wlasciwosci = {
+    podroz: Podroz;
+    onZmiana: (podroz: Podroz) => void;
+    onWroc: () => void;
+  };
+
+  let { podroz, onZmiana, onWroc }: Wlasciwosci = $props();
+
+  const region = $derived(opisRegionu(podroz.regionId));
+  const atrakcje = $derived(region?.dane?.atrakcje ?? []);
+
+  let wybranaData = $state<string | null>(null);
+  const dzien = $derived(podroz.dni.find((kandydat) => kandydat.data === wybranaData) ?? podroz.dni[0]);
+
+  let formularzOtwarty = $state(false);
+  let nowaAtrakcjaId = $state("");
+  let nowaNazwa = $state("");
+  let nowaGodzina = $state("09:00");
+  let nowyCzas = $state(60);
+  let maBilet = $state(false);
+
+  const nowaAtrakcja = $derived(atrakcje.find((atrakcja) => atrakcja.id === nowaAtrakcjaId));
+  const nowaMaBiletGodzinowy = $derived(nowaAtrakcja?.bilet.wartosc?.rodzaj === "godzinowy");
+
+  function atrakcjaPunktu(punkt: Punkt): Atrakcja | undefined {
+    return atrakcje.find((atrakcja) => atrakcja.id === punkt.atrakcjaId);
+  }
+
+  function cenaNormalna(atrakcja: Atrakcja | undefined): string | null {
+    const cena = atrakcja?.ceny.wartosc?.[0];
+    return cena ? `${cena.nazwa} ${cena.zl} zł` : null;
+  }
+
+  function dodaj(zdarzenie: SubmitEvent) {
+    zdarzenie.preventDefault();
+    if (!dzien) return;
+    const nazwa = nowaAtrakcja?.nazwa ?? nowaNazwa.trim();
+    if (!nazwa) return;
+    onZmiana(
+      dodajPunkt(podroz, dzien.data, {
+        nazwa,
+        godzina: nowaGodzina,
+        czasMinut: nowyCzas,
+        ...(nowaAtrakcja ? { atrakcjaId: nowaAtrakcja.id } : {}),
+        ...(nowaMaBiletGodzinowy && maBilet ? { godzinaBiletu: Number(nowaGodzina.slice(0, 2)) } : {}),
+      }),
+    );
+    formularzOtwarty = false;
+    nowaAtrakcjaId = "";
+    nowaNazwa = "";
+    maBilet = false;
+  }
+
+  function zmienGodzine(punkt: Punkt, godzina: string) {
+    if (dzien && godzina) onZmiana(zmienGodzinePunktu(podroz, dzien.data, punkt.id, godzina));
+  }
+
+  function usun(punkt: Punkt) {
+    if (dzien) onZmiana(usunPunkt(podroz, dzien.data, punkt.id));
+  }
+</script>
+
+<main class="ekran">
+  <svg class="ilustracja" aria-hidden="true" viewBox="0 0 390 240" preserveAspectRatio="xMidYMax slice">
+    <rect width="390" height="240" fill="#DCE8E4" />
+    <circle cx="300" cy="78" r="30" fill="#F2B84B" />
+    <path d="M0 150 L40 130 L70 130 L90 112 L170 112 L188 130 L260 130 L280 120 L390 120 L390 240 L0 240Z" fill="#A9C1BB" />
+    <path d="M0 185 L30 170 L60 170 L72 148 L150 148 L162 166 L210 166 L228 140 L330 140 L345 160 L390 162 L390 240 L0 240Z" fill="#6F918C" />
+    <path d="M0 220 L20 202 L34 216 L50 192 L66 216 L82 200 L100 220 L120 198 L140 220 L170 206 L200 224 L230 202 L256 222 L290 200 L320 220 L350 196 L390 216 L390 240 L0 240Z" fill="#1F3B4A" />
+  </svg>
+
+  <div class="gora">
+    <button type="button" class="okragly" aria-label="Wróć do listy podróży" onclick={onWroc}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F3B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+    </button>
+  </div>
+
+  <section class="panel" aria-labelledby="tytul-podrozy">
+    <p class="nadtytul">
+      {region?.nazwa ?? podroz.regionId}
+      {#if podroz.dni[0]}· {zakresDat(podroz.dni[0].data, podroz.dni.at(-1)?.data ?? podroz.dni[0].data)}{/if}
+    </p>
+    <h1 id="tytul-podrozy">{podroz.nazwa}</h1>
+
+    <div class="dni" role="group" aria-label="Dni podróży">
+      {#each podroz.dni as kandydat (kandydat.data)}
+        <button
+          type="button"
+          class="dzien"
+          aria-pressed={kandydat.data === dzien?.data}
+          onclick={() => (wybranaData = kandydat.data)}
+        >
+          {etykietaDnia(kandydat.data)}
+        </button>
+      {/each}
+    </div>
+
+    {#if !region?.dane}
+      <p class="uwaga">Dla tego regionu nie ma jeszcze pliku z godzinami i zasadami atrakcji. Możesz dodawać własne punkty.</p>
+    {/if}
+
+    {#if dzien && dzien.punkty.length === 0}
+      <p class="pusto">Ten dzień jest pusty. Dodaj pierwszy punkt.</p>
+    {:else if dzien}
+      <ol class="os" aria-label="Plan dnia">
+        {#each dzien.punkty as punkt (punkt.id)}
+          {@const atrakcja = atrakcjaPunktu(punkt)}
+          {@const ostrzezenia = ostrzezeniaDlaPunktu(punkt, dzien.data, atrakcja)}
+          {@const cena = cenaNormalna(atrakcja)}
+          <li class="punkt">
+            <input
+              class="godzina"
+              type="time"
+              value={punkt.godzina}
+              aria-label={`Godzina: ${punkt.nazwa}`}
+              onchange={(zdarzenie) => zmienGodzine(punkt, zdarzenie.currentTarget.value)}
+            />
+            <span class="kropka" aria-hidden="true"></span>
+            <div class="karta">
+              <div class="wiersz">
+                <span class="nazwa">{punkt.nazwa}</span>
+                <span class="czas">{punkt.czasMinut} min</span>
+              </div>
+              {#if ostrzezenia.length > 0 || cena}
+                <ul class="chipy">
+                  {#each ostrzezenia as ostrzezenie (ostrzezenie.rodzaj)}
+                    <li class="chip ostrzezenie" data-rodzaj={ostrzezenie.rodzaj}>{ostrzezenie.tekst}</li>
+                  {/each}
+                  {#if cena}
+                    <li class="chip">{cena}</li>
+                  {/if}
+                </ul>
+              {/if}
+              <button type="button" class="usun" aria-label={`Usuń: ${punkt.nazwa}`} onclick={() => usun(punkt)}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+
+    {#if formularzOtwarty}
+      <form class="formularz" onsubmit={dodaj} aria-labelledby="tytul-dodawania">
+        <h2 id="tytul-dodawania">Nowy punkt</h2>
+        {#if atrakcje.length > 0}
+          <label>
+            Atrakcja
+            <select bind:value={nowaAtrakcjaId}>
+              <option value="">Własny punkt</option>
+              {#each atrakcje as atrakcja (atrakcja.id)}
+                <option value={atrakcja.id}>{atrakcja.nazwa}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        {#if !nowaAtrakcja}
+          <label>
+            Nazwa
+            <input bind:value={nowaNazwa} required placeholder="np. Obiad w Karłowie" />
+          </label>
+        {/if}
+        <div class="pola">
+          <label>
+            Godzina
+            <input type="time" bind:value={nowaGodzina} required />
+          </label>
+          <label>
+            Czas (min)
+            <input type="number" min="5" step="5" bind:value={nowyCzas} required />
+          </label>
+        </div>
+        {#if nowaMaBiletGodzinowy}
+          <label class="pole-wyboru">
+            <input type="checkbox" bind:checked={maBilet} />
+            Mam bilet na tę godzinę
+          </label>
+        {/if}
+        <div class="przyciski">
+          <button type="button" class="przycisk-drugi" onclick={() => (formularzOtwarty = false)}>Anuluj</button>
+          <button type="submit" class="przycisk-glowny">Dodaj</button>
+        </div>
+      </form>
+    {/if}
+  </section>
+
+  {#if !formularzOtwarty}
+    <div class="akcja">
+      <button type="button" class="przycisk-glowny szeroki" onclick={() => (formularzOtwarty = true)}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B84B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        Dodaj punkt
+      </button>
+    </div>
+  {/if}
+</main>
+
+<style>
+  .ekran {
+    position: relative;
+    min-block-size: 100dvh;
+    max-inline-size: 480px;
+    margin-inline: auto;
+    background: var(--tlo);
+  }
+
+  .ilustracja {
+    position: absolute;
+    inset: 0 0 auto;
+    inline-size: 100%;
+    block-size: 240px;
+    display: block;
+  }
+
+  .gora {
+    position: relative;
+    block-size: 196px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .okragly {
+    inline-size: 44px;
+    block-size: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 90%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .panel {
+    position: relative;
+    min-block-size: calc(100dvh - 196px);
+    box-sizing: border-box;
+    padding: 22px 16px 96px;
+    background: var(--panel);
+    border-start-start-radius: var(--promien-panelu);
+    border-start-end-radius: var(--promien-panelu);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .nadtytul {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tekst-cichy);
+  }
+
+  h1 {
+    margin: -10px 0 0;
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 600;
+    color: var(--granat);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--granat);
+  }
+
+  .dni {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block-end: 2px;
+  }
+
+  .dzien {
+    flex: none;
+    min-block-size: 44px;
+    padding: 0 14px;
+    border: 1px solid #d5dcda;
+    border-radius: 22px;
+    background: #fff;
+    color: var(--tekst);
+    font: 600 13px Inter, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .dzien[aria-pressed="true"] {
+    border-color: var(--granat);
+    background: var(--granat);
+    color: #fff;
+  }
+
+  .uwaga,
+  .pusto {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--tekst-cichy);
+  }
+
+  .uwaga {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #eaf1ee;
+  }
+
+  .os {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .punkt {
+    display: grid;
+    grid-template-columns: 96px 12px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: start;
+    position: relative;
+    padding-block: 6px;
+  }
+
+  .punkt::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(96px + 10px + 5px);
+    inline-size: 2px;
+    background: #d5dcda;
+  }
+
+  .punkt:first-child::before {
+    inset-block-start: 24px;
+  }
+
+  .punkt:last-child::before {
+    block-size: 24px;
+  }
+
+  .godzina {
+    min-block-size: 44px;
+    inline-size: 96px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    font: 600 14px Inter, system-ui, sans-serif;
+    color: var(--tekst);
+  }
+
+  .kropka {
+    position: relative;
+    margin-block-start: 16px;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 6px;
+    background: var(--granat);
+  }
+
+  .karta {
+    position: relative;
+    padding: 10px 44px 10px 12px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(31 59 74 / 12%);
+  }
+
+  .wiersz {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nazwa {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .czas {
+    flex: none;
+    font-size: 12px;
+    color: var(--tekst-cichy);
+  }
+
+  .chipy {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: #eaf1ee;
+    font-size: 11px;
+  }
+
+  .ostrzezenie {
+    background: #fce9c4;
+    color: #5c3d00;
+    font-weight: 600;
+  }
+
+  .ostrzezenie[data-rodzaj="bilet-godzinowy"],
+  .ostrzezenie[data-rodzaj="rezerwacja"] {
+    background: var(--akcent);
+    color: var(--granat);
+  }
+
+  .usun {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--tekst-cichy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .formularz {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(31 59 74 / 14%);
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tekst-cichy);
+  }
+
+  .pole-wyboru {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 44px;
+    color: var(--tekst);
+  }
+
+  .pole-wyboru input {
+    inline-size: 22px;
+    block-size: 22px;
+    min-block-size: 0;
+  }
+
+  input,
+  select {
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #d5dcda;
+    border-radius: 12px;
+    background: #fff;
+    font: 400 15px Inter, system-ui, sans-serif;
+    color: var(--tekst);
+  }
+
+  .pola {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pola label {
+    flex: 1 1 120px;
+  }
+
+  .przyciski {
+    display: flex;
+    gap: 10px;
+  }
+
+  .akcja {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-inline-size: 480px;
+    margin-inline: auto;
+    box-sizing: border-box;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .przycisk-glowny,
+  .przycisk-drugi {
+    block-size: 52px;
+    padding: 0 20px;
+    border-radius: 26px;
+    font: 600 15px Inter, system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .przycisk-glowny {
+    flex: 1;
+    border: 0;
+    background: var(--granat);
+    color: #fff;
+  }
+
+  .przycisk-drugi {
+    border: 1px solid var(--granat);
+    background: transparent;
+    color: var(--granat);
+  }
+
+  .szeroki {
+    inline-size: 100%;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--akcent);
+    outline-offset: 2px;
+  }
+</style>

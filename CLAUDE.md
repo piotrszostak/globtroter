@@ -16,6 +16,7 @@ Komendy:
 Mapa katalogów:
 - `src/logika/` – czysta logika w TS z testami obok (`*.test.ts`), bez Svelte, żeby przeszła do wersji natywnej
 - `src/ekrany/` – ekrany Svelte; `src/styl.css` – kolory i fonty z makiet
+- `src/dane/` – pliki regionów (fakty ze źródłem i datą) i lista regionów; `src/baza/` – zapis podróży w IndexedDB
 - `docs/decyzje.md` – decyzje; `docs/badania/` – zasady parków i licencje źródeł ze stroną i datą
 - makiety: płótno „globtroter” (link w `docs/decyzje.md`)
 

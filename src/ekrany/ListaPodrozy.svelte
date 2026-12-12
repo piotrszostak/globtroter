@@ -1,3 +1,56 @@
+<script lang="ts">
+  import { REGIONY, opisRegionu } from "../dane/regiony";
+  import { zakresDat } from "../logika/daty";
+  import { liczbaZRzeczownikiem } from "../logika/odmiana";
+  import { utworzPodroz } from "../logika/plan";
+  import type { Podroz } from "../logika/podroz";
+
+  type Wlasciwosci = {
+    podroze: Podroz[];
+    onOtworz: (id: string) => void;
+    onUtworz: (podroz: Podroz) => void;
+  };
+
+  let { podroze, onOtworz, onUtworz }: Wlasciwosci = $props();
+
+  const DNI = { jeden: "dzień", kilka: "dni", wiele: "dni" };
+  const PUNKTY = { jeden: "punkt", kilka: "punkty", wiele: "punktów" };
+
+  let formularzOtwarty = $state(false);
+  let regionId = $state(REGIONY[0]?.id ?? "");
+  let nazwa = $state("");
+  let dataOd = $state("");
+  let dataDo = $state("");
+  let bladFormularza = $state<string | null>(null);
+
+  function liczbaPunktow(podroz: Podroz): number {
+    return podroz.dni.reduce((suma, dzien) => suma + dzien.punkty.length, 0);
+  }
+
+  function zakresPodrozy(podroz: Podroz): string {
+    const pierwszy = podroz.dni[0];
+    const ostatni = podroz.dni.at(-1);
+    return pierwszy && ostatni ? zakresDat(pierwszy.data, ostatni.data) : "bez dat";
+  }
+
+  function utworz(zdarzenie: SubmitEvent) {
+    zdarzenie.preventDefault();
+    try {
+      const podroz = utworzPodroz({
+        nazwa: nazwa.trim() || (opisRegionu(regionId)?.nazwa ?? "Podróż"),
+        regionId,
+        dataOd,
+        dataDo,
+      });
+      bladFormularza = null;
+      formularzOtwarty = false;
+      onUtworz(podroz);
+    } catch (blad) {
+      bladFormularza = blad instanceof Error ? blad.message : String(blad);
+    }
+  }
+</script>
+
 <main class="ekran">
   <svg class="ilustracja" aria-hidden="true" viewBox="0 0 390 200" preserveAspectRatio="xMidYMax slice">
     <rect width="390" height="200" fill="#1F3B4A" />
@@ -12,43 +65,92 @@
   </header>
 
   <section class="panel" aria-label="Lista podróży">
-    <div class="pusto">
-      <h2>Nie masz jeszcze podróży</h2>
-      <p>Zaplanuj pierwszą: Dolinę Kłodzką, Półwysep Helski albo Puszczę Kampinoską.</p>
-    </div>
+    {#if formularzOtwarty}
+      <form class="formularz" onsubmit={utworz} aria-labelledby="tytul-nowej">
+        <h2 id="tytul-nowej">Nowa podróż</h2>
+        <label>
+          Region
+          <select bind:value={regionId}>
+            {#each REGIONY as region (region.id)}
+              <option value={region.id}>{region.nazwa}{region.dane ? "" : " (bez danych atrakcji)"}</option>
+            {/each}
+          </select>
+        </label>
+        <label>
+          Nazwa
+          <input bind:value={nazwa} placeholder={opisRegionu(regionId)?.nazwa} />
+        </label>
+        <div class="daty">
+          <label>
+            Od
+            <input type="date" bind:value={dataOd} required aria-describedby="blad-formularza" />
+          </label>
+          <label>
+            Do
+            <input type="date" bind:value={dataDo} required aria-describedby="blad-formularza" />
+          </label>
+        </div>
+        <p id="blad-formularza" class="blad" role="alert">{bladFormularza ?? ""}</p>
+        <div class="przyciski">
+          <button type="button" class="przycisk-drugi" onclick={() => (formularzOtwarty = false)}>Anuluj</button>
+          <button type="submit" class="przycisk-glowny">Utwórz</button>
+        </div>
+      </form>
+    {:else if podroze.length === 0}
+      <div class="pusto">
+        <h2>Nie masz jeszcze podróży</h2>
+        <p>Zaplanuj pierwszą: Dolinę Kłodzką, Półwysep Helski albo Puszczę Kampinoską.</p>
+      </div>
+    {:else}
+      <ul class="lista">
+        {#each podroze as podroz (podroz.id)}
+          <li>
+            <button type="button" class="karta" onclick={() => onOtworz(podroz.id)}>
+              <span class="tytul">{podroz.nazwa}</span>
+              <span class="opis">
+                {zakresPodrozy(podroz)} · {liczbaZRzeczownikiem(podroz.dni.length, DNI)} · {liczbaZRzeczownikiem(liczbaPunktow(podroz), PUNKTY)}
+              </span>
+              <span class="chip">{opisRegionu(podroz.regionId)?.nazwa ?? podroz.regionId}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   </section>
 
-  <div class="akcja">
-    <button type="button" class="przycisk-glowny">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B84B" stroke-width="2.4" stroke-linecap="round">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
-      Nowa podróż
-    </button>
-  </div>
+  {#if !formularzOtwarty}
+    <div class="akcja">
+      <button type="button" class="przycisk-glowny szeroki" onclick={() => (formularzOtwarty = true)}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B84B" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Nowa podróż
+      </button>
+    </div>
+  {/if}
 </main>
 
 <style>
   .ekran {
     position: relative;
-    min-height: 100dvh;
-    max-width: 480px;
-    margin: 0 auto;
+    min-block-size: 100dvh;
+    max-inline-size: 480px;
+    margin-inline: auto;
     background: var(--tlo);
   }
 
   .ilustracja {
     position: absolute;
     inset: 0 0 auto;
-    width: 100%;
-    height: 200px;
+    inline-size: 100%;
+    block-size: 200px;
     display: block;
   }
 
   .naglowek {
     position: relative;
     padding: 44px 20px 0;
-    height: 116px;
+    block-size: 116px;
     color: #fff;
   }
 
@@ -69,14 +171,15 @@
 
   .panel {
     position: relative;
-    min-height: calc(100dvh - 160px);
+    min-block-size: calc(100dvh - 160px);
     box-sizing: border-box;
-    padding: 24px 20px 96px;
+    padding: 24px 16px 96px;
     background: var(--panel);
-    border-radius: var(--promien-panelu) var(--promien-panelu) 0 0;
+    border-start-start-radius: var(--promien-panelu);
+    border-start-end-radius: var(--promien-panelu);
   }
 
-  .pusto h2 {
+  h2 {
     margin: 0;
     font-size: 22px;
     color: var(--granat);
@@ -89,24 +192,118 @@
     color: var(--tekst-cichy);
   }
 
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .karta {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(31 59 74 / 14%);
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .tytul {
+    font-family: Fraunces, Georgia, serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--granat);
+  }
+
+  .opis {
+    font-size: 13px;
+    color: var(--tekst-cichy);
+  }
+
+  .chip {
+    margin-block-start: 4px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: #e1efe9;
+    color: #22574f;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .formularz {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tekst-cichy);
+  }
+
+  input,
+  select {
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #d5dcda;
+    border-radius: 12px;
+    background: #fff;
+    font: 400 15px Inter, system-ui, sans-serif;
+    color: var(--tekst);
+  }
+
+  .daty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .daty label {
+    flex: 1 1 140px;
+  }
+
+  .blad {
+    margin: 0;
+    min-block-size: 1em;
+    font-size: 13px;
+    color: #9b2c1f;
+  }
+
+  .przyciski {
+    display: flex;
+    gap: 10px;
+  }
+
   .akcja {
     position: fixed;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 480px;
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-inline-size: 480px;
+    margin-inline: auto;
     box-sizing: border-box;
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   }
 
-  .przycisk-glowny {
-    width: 100%;
-    height: 52px;
-    border: 0;
+  .przycisk-glowny,
+  .przycisk-drugi {
+    block-size: 52px;
+    padding: 0 20px;
     border-radius: 26px;
-    background: var(--granat);
-    color: #fff;
     font: 600 15px Inter, system-ui, sans-serif;
     display: flex;
     align-items: center;
@@ -115,7 +312,26 @@
     cursor: pointer;
   }
 
-  .przycisk-glowny:focus-visible {
+  .przycisk-glowny {
+    flex: 1;
+    border: 0;
+    background: var(--granat);
+    color: #fff;
+  }
+
+  .przycisk-drugi {
+    border: 1px solid var(--granat);
+    background: transparent;
+    color: var(--granat);
+  }
+
+  .szeroki {
+    inline-size: 100%;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
     outline: 3px solid var(--akcent);
     outline-offset: 2px;
   }

@@ -1,0 +1,64 @@
+/** Data w formacie RRRR-MM-DD, np. "2026-12-12". */
+export type Data = string;
+/** Godzina w formacie GG:MM, np. "09:30". */
+export type Godzina = string;
+/** Dzień roku bez roku, MM-DD, np. "06-15". Zakres od > do przechodzi przez Nowy Rok. */
+export type DzienRoku = string;
+/** 1 = poniedziałek … 7 = niedziela. */
+export type DzienTygodnia = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/**
+ * Jeden fakt z oficjalnego źródła. `wartosc: null` znaczy, że źródło tego nie podaje
+ * (wtedy `uwaga` mówi, czego szukano) — nigdy nie wpisujemy wartości zgadniętej.
+ */
+export type Fakt<T> = {
+  wartosc: T | null;
+  zrodlo: string;
+  sprawdzono: Data;
+  uwaga?: string;
+};
+
+export type OknoOtwarcia = {
+  od: DzienRoku;
+  do: DzienRoku;
+  otwarcie: Godzina;
+  zamkniecie: Godzina;
+  ostatnieWejscie?: Godzina;
+};
+
+export type Zamkniecie =
+  | { rodzaj: "dzien-tygodnia"; dzien: DzienTygodnia; od?: DzienRoku; do?: DzienRoku }
+  | { rodzaj: "daty"; od: Data; do: Data; powod?: string }
+  | { rodzaj: "dzien-roku"; dzien: DzienRoku; powod?: string };
+
+export type Cena = { nazwa: string; zl: number };
+
+export type Bilet = {
+  /** "godzinowy": wejście tylko w wybranej pełnej godzinie (trasy PNGS). */
+  rodzaj: "godzinowy" | "wolne-wejscie" | "bez-biletu";
+  rezerwacja: "wymagana" | "zalecana" | "brak";
+};
+
+/** Minuty po pełnej godzinie, w których wolno wjechać, np. Błędne Skały: 0–15. */
+export type OknoWjazdu = { odMinuty: number; doMinuty: number; opis: string };
+
+export type Atrakcja = {
+  id: string;
+  nazwa: string;
+  miejscowosc: string;
+  godziny: Fakt<OknoOtwarcia[]>;
+  zamkniecia: Fakt<Zamkniecie[]>;
+  ceny: Fakt<Cena[]>;
+  bilet: Fakt<Bilet>;
+  limit: Fakt<string>;
+  parking: Fakt<string>;
+  oknoWjazdu?: Fakt<OknoWjazdu>;
+  zasady: Fakt<string>[];
+};
+
+export type Region = {
+  id: string;
+  nazwa: string;
+  sprawdzono: Data;
+  atrakcje: Atrakcja[];
+};

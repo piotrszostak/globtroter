@@ -42,3 +42,14 @@ Założenia (agent):
 Założenia (agent):
 - Fonty Fraunces i Inter na razie z Google Fonts (link w `index.html`); przed pracą offline trzeba je hostować w aplikacji. (założenie)
 - Bilet godzinowy PNGS: wejście H:00–H:59, w następnej godzinie tylko przeniesienie w kasie, potem przepada (regulamin zakupu online § 3 ust. 2 i FAQ pngs.gov.pl, sprawdzone 2026-12-12). (założenie co do odczytu „spóźnienia większego niż godzina”)
+
+## 2026-12-12 · Zapis podróży
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Zapis w telefonie | IndexedDB przez własny mały moduł; podróż jako dokument `{ wersjaFormatu: 1, podroz }`, ten sam kształt co przyszły eksport/import JSON | Dużo miejsca, offline, bez nowej biblioteki | Biblioteka idb; localStorage |
+
+Założenia (agent):
+- Uszkodzony albo nieznany zapis jest pomijany przy starcie, a aplikacja mówi, ile pominęła; pozostałe podróże się wczytują. (założenie)
+- Okna otwarcia tras PNGS zaczynają się od 1.06 (Szczeliniec) i 15.06 (Błędne Skały), bo data otwarcia sezonu 2027 nie jest ogłoszona; wcześniej planer pokaże „Brak godzin otwarcia w tym terminie”. (założenie, do uzupełnienia po ogłoszeniu sezonu)
+- Kopalnia Złota: godziny 09:15–16:00 przez cały rok, bo strona podaje sprzeczne dane. (założenie)
