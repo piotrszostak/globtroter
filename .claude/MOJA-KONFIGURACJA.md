@@ -4,7 +4,7 @@ Założony ze startera. Dopasowany przez `/nowy-projekt` 2026-12-12. Następny p
 
 | Co | Gdzie leży | Co robi | Jak wyłączyć |
 | -- | ---------- | ------- | ------------ |
-| Zasady pracy z agentem | `CLAUDE.md` | styl rozmowy, karty decyzji, małe kroki z commitem, granice pracy | usuń linię |
+| Zasady pracy z agentem | `CLAUDE.md` | styl rozmowy, karty decyzji, źródła i licencje, małe kroki z commitem, granice pracy | usuń linię |
 | Notatka dla następnej sesji | `HANDOVER.md` (poza gitem), wczytywana przez `@HANDOVER.md` w `CLAUDE.md` | nowa sesja zaczyna tam, gdzie skończyła poprzednia | usuń linię `@HANDOVER.md` |
 | Skille ogólne | `~/.claude/skills/` (wspólne dla projektów, kopiuje je `./zainstaluj-globalne` startera) | procedury na `/nazwa` albo same, gdy pasują; spis w starterze (`KATALOG.md`) | w tym projekcie: `"<nazwa>": "off"` w `skillOverrides` w `.claude/settings.json` |
 | Skille obsługi startera | `.claude/skills/` | `/nowy-projekt`, `/aktualizuj-projekt`, `/sprawdz-izolacje` | usuń folder skilla |
@@ -27,3 +27,4 @@ Założony ze startera. Dopasowany przez `/nowy-projekt` 2026-12-12. Następny p
 ## Zmiany z edytora
 
 - 2026-12-12: aktualizacja ze startera 5c21ab9 → 05c79ba, naniesione proste zmiany: 1
+- 2026-12-12: aktualizacja ze startera 05c79ba → 8b3ba66: w `CLAUDE.md` nowa sekcja „Źródła i licencje”, kraj pochodzenia na karcie biblioteki

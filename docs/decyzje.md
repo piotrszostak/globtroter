@@ -77,3 +77,9 @@ Założenia (agent):
 | Brak danych atrakcji | Szary chip „Godziny nieznane”; stuknięcie w kartę rozwija uwagę ze źródłem i datą sprawdzenia | Odróżnia „zamknięte” od „nie wiemy” | Sama zmiana tekstu; osobny ekran atrakcji |
 | Usuwanie punktu | Od razu + pasek „Cofnij” przez kilka sekund | Bezpieczne na dotyku bez dodatkowego stuknięcia | Pytanie przed usunięciem; bez zmian |
 | Edycja | Nazwa i czas punktu (formularz po stuknięciu w kartę); godzina biletu niezależna od godziny planu; usuwanie podróży z „Cofnij”; nazwa i daty podróży, przy skróceniu z punktami w usuwanych dniach – ostrzeżenie | Poprawki bez zakładania od nowa; prawdziwe ostrzeżenia o biletach | – |
+
+## 2026-12-12 · Aktualizacja ze startera 05c79ba → 8b3ba66
+
+- Wybór: naniesiona nowa sekcja zasad „Źródła i licencje” (tylko open source, przy podobnych opcjach europejskie, bez płatnych usług i prób, grafiki i dźwięki z domeny publicznej ze źródłem, „dlaczego” przy każdej propozycji) i kraj pochodzenia na karcie nowej biblioteki.
+- Powód: zmiana wzoru startera (commit 8b3ba66); projekt zmieniał w `CLAUDE.md` tylko sekcję „Ten projekt”, więc bez kolizji.
+- Pominięte: nic.
