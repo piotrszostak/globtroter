@@ -66,3 +66,14 @@ Założenia (agent):
 - Zmiana planu od razu zmienia stan aplikacji, a zapisy do bazy idą po kolei; gdy zapis się nie uda, zmiana zostaje na ekranie z komunikatem błędu. (założenie)
 - Odczyt zapisu: czas punktu to liczba całkowita od 1 minuty (bez górnej granicy), godzina biletu 0–23, daty dni bez powtórzeń; inny zapis liczy się jako uszkodzony. (założenie)
 - Aplikacja przy każdym starcie prosi o trwałe miejsce (`navigator.storage.persist()`), bez komunikatu na ekranie. (założenie)
+
+## 2026-12-12 · Ustalenia po przeglądzie (/wypytaj)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Kolejność | Najpierw plaster „offline” (aplikacja otwiera się bez sieci, fonty w aplikacji), potem mapa | Bez tego nie da się sprawdzić mapy offline ani głównej obietnicy aplikacji | Najpierw mapa |
+| Plik mapy | Pobierany przy regionie przyciskiem „Pobierz mapę regionu”, nie w paczce aplikacji | Aplikacja zostaje mała, pobierane tylko potrzebne regiony | Mapa w paczce aplikacji |
+| Nowa wersja aplikacji | Pasek „Jest nowa wersja · Odśwież” | Nic nie zmienia się w trakcie planowania bez zgody | Ciche włączenie przy następnym starcie |
+| Brak danych atrakcji | Szary chip „Godziny nieznane”; stuknięcie w kartę rozwija uwagę ze źródłem i datą sprawdzenia | Odróżnia „zamknięte” od „nie wiemy” | Sama zmiana tekstu; osobny ekran atrakcji |
+| Usuwanie punktu | Od razu + pasek „Cofnij” przez kilka sekund | Bezpieczne na dotyku bez dodatkowego stuknięcia | Pytanie przed usunięciem; bez zmian |
+| Edycja | Nazwa i czas punktu (formularz po stuknięciu w kartę); godzina biletu niezależna od godziny planu; usuwanie podróży z „Cofnij”; nazwa i daty podróży, przy skróceniu z punktami w usuwanych dniach – ostrzeżenie | Poprawki bez zakładania od nowa; prawdziwe ostrzeżenia o biletach | – |
