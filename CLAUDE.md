@@ -30,6 +30,7 @@ Pułapki:
 - Dane zapisywane do IndexedDB trzymaj w `$state.raw` (albo zapisuj `$state.snapshot`): głębokie proxy z `$state` nie przejdą przez kopiowanie do bazy.
 - Pliki map regionów (`public/mapy/*.pmtiles`) są poza gitem; brak pliku po klonie → odtworzyć komendą z `docs/plany/mapa.md`.
 - Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
+- Bramka odrzuca commit, gdy w `src` zostały zmiany spoza niego (także nowe pliki): przy kilku naprawach naraz odłóż pozostałe `git stash push -u -- <pliki>` (wcześniej cofnij `git add -N` przez `git reset -- <pliki>`), commituj po jednej i przywróć `git stash pop`.
 
 # Jak ze mną pracować
 
