@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Punkt } from "./podroz";
-import type { Atrakcja, Bilet, Fakt, OknoOtwarcia, OknoWjazdu, Zamkniecie } from "./region";
+import type {
+  Atrakcja,
+  Bilet,
+  Data,
+  Fakt,
+  OknoOtwarcia,
+  OknoWjazdu,
+  PozaSezonem,
+  Zamkniecie,
+} from "./region";
 import { ostrzezeniaDlaPunktu } from "./ostrzezenia";
 
 function fakt<T>(wartosc: T | null): Fakt<T> {
@@ -134,6 +143,20 @@ describe("ostrzeżenia dla punktu planu", () => {
       expect(rodzaje(punkt(), "2026-12-15", letnia)).toEqual(["poza-godzinami"]);
     });
 
+    it("z ostatnim wejściem sprawdza tylko wejście, nie koniec zwiedzania", () => {
+      const zOstatnimWejsciem = atrakcja({
+        godziny: fakt<OknoOtwarcia[]>([
+          { ...calyRok, otwarcie: "09:15", zamkniecie: "16:00", ostatnieWejscie: "16:00" },
+        ]),
+      });
+      expect(
+        rodzaje(punkt({ godzina: "15:00", czasMinut: 90 }), "2027-07-10", zOstatnimWejsciem),
+      ).toEqual([]);
+      expect(
+        rodzaje(punkt({ godzina: "16:10", czasMinut: 90 }), "2027-07-10", zOstatnimWejsciem),
+      ).toEqual(["ostatnie-wejscie"]);
+    });
+
     it("start po ostatnim wejściu", () => {
       expect(rodzaje(punkt({ godzina: "17:00", czasMinut: 30 }), "2026-07-14", sezonowa)).toEqual(
         [],
@@ -157,8 +180,67 @@ describe("ostrzeżenia dla punktu planu", () => {
       "2026-07-14",
       bledneSkaly,
     );
-    expect(ostrzezenia).toEqual([{ rodzaj: "okno-wjazdu", tekst: "Wjazd tylko :00–:15" }]);
+    expect(ostrzezenia).toEqual([
+      { rodzaj: "okno-wjazdu", tekst: "Autem na parking górny: wjazd :00–:15" },
+    ]);
     expect(rodzaje(punkt({ godzina: "11:15" }), "2026-07-14", bledneSkaly)).toEqual([]);
+  });
+
+  describe("poza sezonem", () => {
+    const zimowaPrzerwa = fakt<PozaSezonem>({ od: "11-12", do: "04-30", dojazdZamkniety: false });
+    const sezonowaTrasa = atrakcja({
+      godziny: fakt<OknoOtwarcia[]>([{ ...calyRok, od: "06-15", do: "11-11" }]),
+      bilet: fakt<Bilet>({ rodzaj: "godzinowy", rezerwacja: "zalecana" }),
+      pozaSezonem: zimowaPrzerwa,
+      otwarcieSezonu: fakt<Data>(null),
+    });
+
+    it("jeden chip zamiast braku godzin i biletu godzinowego, także przez Nowy Rok", () => {
+      for (const data of ["2026-11-12", "2026-12-20", "2027-04-30"]) {
+        expect(ostrzezeniaDlaPunktu(punkt(), data, sezonowaTrasa)).toEqual([
+          { rodzaj: "poza-sezonem", tekst: "Poza sezonem: bez biletów, na własne ryzyko" },
+        ]);
+      }
+    });
+
+    it("zamknięta droga dojazdowa zastępuje okno wjazdu", () => {
+      const zDojazdem = atrakcja({
+        ...sezonowaTrasa,
+        pozaSezonem: fakt<PozaSezonem>({ od: "11-12", do: "04-30", dojazdZamkniety: true }),
+        oknoWjazdu: fakt<OknoWjazdu>({ odMinuty: 0, doMinuty: 15, opis: "Wahadło" }),
+      });
+      expect(ostrzezeniaDlaPunktu(punkt({ godzina: "11:30" }), "2027-01-10", zDojazdem)).toEqual([
+        { rodzaj: "poza-sezonem", tekst: "Poza sezonem: bez biletów, na własne ryzyko" },
+        { rodzaj: "dojazd-zamkniety", tekst: "Droga na parking górny zamknięta" },
+      ]);
+    });
+
+    it("pełne zamknięcie ma pierwszeństwo przed okresem poza sezonem", () => {
+      const zamknieta = atrakcja({
+        ...sezonowaTrasa,
+        zamkniecia: fakt<Zamkniecie[]>([{ rodzaj: "dzien-roku", dzien: "12-24" }]),
+      });
+      expect(rodzaje(punkt(), "2026-12-24", zamknieta)).toEqual(["zamkniete"]);
+    });
+
+    it("między okresem poza sezonem a pierwszym oknem: otwarcie sezonu nieogłoszone", () => {
+      expect(
+        ostrzezeniaDlaPunktu(punkt({ godzinaBiletu: 10 }), "2027-05-15", sezonowaTrasa),
+      ).toEqual([
+        { rodzaj: "godziny-nieznane", tekst: "Godziny nieznane – otwarcie sezonu nieogłoszone" },
+      ]);
+    });
+
+    it("w sezonie zwykłe ostrzeżenia", () => {
+      expect(rodzaje(punkt(), "2027-07-10", sezonowaTrasa)).toEqual(["bilet-godzinowy"]);
+    });
+
+    it("ogłoszone otwarcie sezonu: brak okna to zwykły brak godzin", () => {
+      const ogloszone = atrakcja({ ...sezonowaTrasa, otwarcieSezonu: fakt<Data>("2027-04-25") });
+      expect(rodzaje(punkt({ godzinaBiletu: 10 }), "2027-05-15", ogloszone)).toEqual([
+        "poza-godzinami",
+      ]);
+    });
   });
 
   describe("bilety", () => {

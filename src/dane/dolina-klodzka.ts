@@ -33,6 +33,13 @@ const uwagaPoczatekSezonu = (koniecOkna: string) =>
 const UWAGA_POZA_SEZONEM =
   "Pełnych dni zamknięcia źródło nie podaje. Poza sezonem trasa bez obsługi i bez biletów, na własne ryzyko; możliwe czasowe zamknięcia.";
 
+const OTWARCIE_SEZONU_2027 = {
+  wartosc: null,
+  zrodlo: P_GODZ,
+  sprawdzono: SPRAWDZONO,
+  uwaga: "Data otwarcia sezonu 2027 nie jest ogłoszona; do niej godziny tras są nieznane.",
+};
+
 const ZMIERZCH = {
   wartosc: "Zejść do 30 min po zachodzie słońca",
   zrodlo: P_ZARZ9,
@@ -80,6 +87,14 @@ export const dolinaKlodzka: Region = {
         sprawdzono: SPRAWDZONO,
         uwaga: `${UWAGA_POZA_SEZONEM} Zimą (po pierwszym śniegu) zamknięte: Piekielna Kuchnia, Piekło, Czyściec, Niebo i schody zejściowe – obejście przez „Afrykę”, powrót drogą wejścia.`,
       },
+      pozaSezonem: {
+        wartosc: { od: "11-12", do: "12-31", dojazdZamkniety: false },
+        zrodlo: P_GODZ,
+        sprawdzono: SPRAWDZONO,
+        uwaga:
+          "Godziny sezonu kończą się 11.11, a sezon zaczyna się w roku kalendarzowym („otwarcie sezonu–31.05”), więc 12.11–31.12 jest poza sezonem; komunikat (https://pngs.gov.pl/komunikat-turystyczny, 16.11.2026): sezon zamknięty, bez obsługi i biletów. Od 1.01 do otwarcia sezonu źródła nie podają, czy trwa sezon (zakres listopad–kwiecień dotyczy tylko drogi do Błędnych Skał), więc tego okresu nie wpisano.",
+      },
+      otwarcieSezonu: OTWARCIE_SEZONU_2027,
       ceny: {
         wartosc: [
           { nazwa: "Normalny", zl: 16 },
@@ -158,6 +173,14 @@ export const dolinaKlodzka: Region = {
         sprawdzono: SPRAWDZONO,
         uwaga: `${UWAGA_POZA_SEZONEM} Droga na parking górny zamknięta poza sezonem (listopad–kwiecień).`,
       },
+      pozaSezonem: {
+        wartosc: { od: "11-12", do: "04-30", dojazdZamkniety: true },
+        zrodlo: P_FAQ,
+        sprawdzono: SPRAWDZONO,
+        uwaga:
+          "FAQ: dojazd na parking górny tylko w sezonie, droga zamknięta poza sezonem (listopad–kwiecień). Początek od 12.11, bo godziny tras (https://pngs.gov.pl/godziny-udostepniania-tras-turystycznych) podają sezon do 11.11.",
+      },
+      otwarcieSezonu: OTWARCIE_SEZONU_2027,
       ceny: {
         wartosc: [
           { nazwa: "Normalny", zl: 16 },

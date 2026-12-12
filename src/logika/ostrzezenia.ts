@@ -1,11 +1,22 @@
 import { minutyOdPolnocy, stanBiletuGodzinowego } from "./bilet-godzinowy";
 import type { Punkt } from "./podroz";
-import type { Atrakcja, Data, DzienRoku, DzienTygodnia, OknoOtwarcia, Zamkniecie } from "./region";
+import type {
+  Atrakcja,
+  Data,
+  DzienRoku,
+  DzienTygodnia,
+  OknoOtwarcia,
+  PozaSezonem,
+  Zamkniecie,
+} from "./region";
 
 export type Ostrzezenie = {
   rodzaj:
     | "zamkniete"
+    | "poza-sezonem"
+    | "dojazd-zamkniety"
     | "poza-godzinami"
+    | "godziny-nieznane"
     | "ostatnie-wejscie"
     | "okno-wjazdu"
     | "bilet-godzinowy"
@@ -51,9 +62,18 @@ function tekstZamkniecia(zamkniecie: Zamkniecie, data: Data): string | undefined
   }
 }
 
-function ostrzezeniaGodzin(punkt: Punkt, okna: OknoOtwarcia[], data: Data): Ostrzezenie[] {
+function ostrzezeniaGodzin(
+  punkt: Punkt,
+  okna: OknoOtwarcia[],
+  data: Data,
+  otwarcieSezonuNieznane: boolean,
+): Ostrzezenie[] {
   const okno = okna.find((kandydat) => wZakresieRoku(data.slice(5), kandydat.od, kandydat.do));
-  if (!okno) return [{ rodzaj: "poza-godzinami", tekst: "Brak godzin otwarcia w tym terminie" }];
+  if (!okno) {
+    return otwarcieSezonuNieznane
+      ? [{ rodzaj: "godziny-nieznane", tekst: "Godziny nieznane – otwarcie sezonu nieogłoszone" }]
+      : [{ rodzaj: "poza-godzinami", tekst: "Brak godzin otwarcia w tym terminie" }];
+  }
   const start = minutyOdPolnocy(punkt.godzina);
   if (start < minutyOdPolnocy(okno.otwarcie)) {
     return [{ rodzaj: "poza-godzinami", tekst: `Otwarte od ${okno.otwarcie}` }];
@@ -61,7 +81,8 @@ function ostrzezeniaGodzin(punkt: Punkt, okna: OknoOtwarcia[], data: Data): Ostr
   if (okno.ostatnieWejscie && start > minutyOdPolnocy(okno.ostatnieWejscie)) {
     return [{ rodzaj: "ostatnie-wejscie", tekst: `Ostatnie wejście ${okno.ostatnieWejscie}` }];
   }
-  if (start + punkt.czasMinut > minutyOdPolnocy(okno.zamkniecie)) {
+  // Gdy źródło podaje ostatnie wejście, godziny wyjścia nie znamy – sprawdzamy tylko wejście.
+  if (!okno.ostatnieWejscie && start + punkt.czasMinut > minutyOdPolnocy(okno.zamkniecie)) {
     return [{ rodzaj: "poza-godzinami", tekst: `Zamknięcie o ${okno.zamkniecie}` }];
   }
   return [];
@@ -69,6 +90,16 @@ function ostrzezeniaGodzin(punkt: Punkt, okna: OknoOtwarcia[], data: Data): Ostr
 
 function dwieCyfry(liczba: number): string {
   return String(liczba).padStart(2, "0");
+}
+
+function ostrzezeniaPozaSezonem(pozaSezonem: PozaSezonem): Ostrzezenie[] {
+  const ostrzezenia: Ostrzezenie[] = [
+    { rodzaj: "poza-sezonem", tekst: "Poza sezonem: bez biletów, na własne ryzyko" },
+  ];
+  if (pozaSezonem.dojazdZamkniety) {
+    ostrzezenia.push({ rodzaj: "dojazd-zamkniety", tekst: "Droga na parking górny zamknięta" });
+  }
+  return ostrzezenia;
 }
 
 function tekstBiletuGodzinowego(punkt: Punkt): string | undefined {
@@ -100,9 +131,18 @@ export function ostrzezeniaDlaPunktu(
     return [{ rodzaj: "zamkniete", tekst: pierwszyTekstZamkniecia }];
   }
 
+  const pozaSezonem = atrakcja.pozaSezonem?.wartosc;
+  if (pozaSezonem && wZakresieRoku(data.slice(5), pozaSezonem.od, pozaSezonem.do)) {
+    return ostrzezeniaPozaSezonem(pozaSezonem);
+  }
+
   const ostrzezenia: Ostrzezenie[] = [];
   if (atrakcja.godziny.wartosc) {
-    ostrzezenia.push(...ostrzezeniaGodzin(punkt, atrakcja.godziny.wartosc, data));
+    const otwarcieSezonuNieznane =
+      atrakcja.otwarcieSezonu !== undefined && atrakcja.otwarcieSezonu.wartosc === null;
+    ostrzezenia.push(
+      ...ostrzezeniaGodzin(punkt, atrakcja.godziny.wartosc, data, otwarcieSezonuNieznane),
+    );
   }
 
   const oknoWjazdu = atrakcja.oknoWjazdu?.wartosc;
@@ -111,7 +151,7 @@ export function ostrzezeniaDlaPunktu(
     if (minuta < oknoWjazdu.odMinuty || minuta > oknoWjazdu.doMinuty) {
       ostrzezenia.push({
         rodzaj: "okno-wjazdu",
-        tekst: `Wjazd tylko :${dwieCyfry(oknoWjazdu.odMinuty)}–:${dwieCyfry(oknoWjazdu.doMinuty)}`,
+        tekst: `Autem na parking górny: wjazd :${dwieCyfry(oknoWjazdu.odMinuty)}–:${dwieCyfry(oknoWjazdu.doMinuty)}`,
       });
     }
   }

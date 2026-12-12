@@ -42,6 +42,14 @@ export type Bilet = {
 /** Minuty po pełnej godzinie, w których wolno wjechać, np. Błędne Skały: 0–15. */
 export type OknoWjazdu = { odMinuty: number; doMinuty: number; opis: string };
 
+/** Okres bez obsługi i bez biletów (trasy PNGS), na własne ryzyko. */
+export type PozaSezonem = {
+  od: DzienRoku;
+  do: DzienRoku;
+  /** Droga na parking górny zamknięta – zastępuje okno wjazdu. */
+  dojazdZamkniety: boolean;
+};
+
 export type Atrakcja = {
   id: string;
   nazwa: string;
@@ -53,6 +61,9 @@ export type Atrakcja = {
   limit: Fakt<string>;
   parking: Fakt<string>;
   oknoWjazdu?: Fakt<OknoWjazdu>;
+  pozaSezonem?: Fakt<PozaSezonem>;
+  /** `wartosc: null`: data otwarcia sezonu nieogłoszona, dni bez okna godzin mają godziny nieznane. */
+  otwarcieSezonu?: Fakt<Data>;
   zasady: Fakt<string>[];
 };
 

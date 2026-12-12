@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { ostrzezeniaDlaPunktu } from "../logika/ostrzezenia";
+import type { Punkt } from "../logika/podroz";
 import type { Atrakcja, Fakt } from "../logika/region";
 import { dolinaKlodzka } from "./dolina-klodzka";
 
@@ -17,6 +19,8 @@ function faktyAtrakcji(atrakcja: Atrakcja): [string, Fakt<unknown>][] {
     ...atrakcja.zasady.map((zasada, i): [string, Fakt<unknown>] => [`zasady[${i}]`, zasada]),
   ];
   if (atrakcja.oknoWjazdu) fakty.push(["oknoWjazdu", atrakcja.oknoWjazdu]);
+  if (atrakcja.pozaSezonem) fakty.push(["pozaSezonem", atrakcja.pozaSezonem]);
+  if (atrakcja.otwarcieSezonu) fakty.push(["otwarcieSezonu", atrakcja.otwarcieSezonu]);
   return fakty;
 }
 
@@ -64,6 +68,11 @@ describe("dane regionu Dolina Kłodzka", () => {
         if (okno.ostatnieWejscie !== undefined)
           expect(okno.ostatnieWejscie).toMatch(FORMAT_GODZINY);
       }
+      const pozaSezonem = a.pozaSezonem?.wartosc;
+      if (pozaSezonem) {
+        expect(pozaSezonem.od).toMatch(FORMAT_DNIA_ROKU);
+        expect(pozaSezonem.do).toMatch(FORMAT_DNIA_ROKU);
+      }
       for (const z of a.zamkniecia.wartosc ?? []) {
         if (z.rodzaj === "daty") {
           expect(z.od).toMatch(FORMAT_DATY);
@@ -104,5 +113,62 @@ describe("dane regionu Dolina Kłodzka", () => {
     expect(jaskinia.zamkniecia.wartosc).toContainEqual(
       expect.objectContaining({ rodzaj: "daty", od: "2026-11-16", do: "2026-12-25" }),
     );
+  });
+
+  describe("ostrzeżenia na prawdziwych danych", () => {
+    function tekstyOstrzezen(id: string, data: string, zmiany: Partial<Punkt> = {}): string[] {
+      const wizyta: Punkt = {
+        id: "p1",
+        atrakcjaId: id,
+        nazwa: id,
+        godzina: "10:00",
+        czasMinut: 60,
+        ...zmiany,
+      };
+      return ostrzezeniaDlaPunktu(wizyta, data, atrakcja(id)).map(({ tekst }) => tekst);
+    }
+
+    it("Szczeliniec 20.12.2026: poza sezonem, bez biletu godzinowego", () => {
+      expect(tekstyOstrzezen("szczeliniec-wielki", "2026-12-20")).toEqual([
+        "Poza sezonem: bez biletów, na własne ryzyko",
+      ]);
+    });
+
+    it("Szczeliniec w marcu: źródło nie mówi o kwietniu, więc godziny nieznane", () => {
+      expect(tekstyOstrzezen("szczeliniec-wielki", "2027-03-15", { godzinaBiletu: 10 })).toEqual([
+        "Godziny nieznane – otwarcie sezonu nieogłoszone",
+      ]);
+    });
+
+    it("Błędne Skały 10.01.2027 o 11:30: poza sezonem i droga zamknięta zamiast okna wjazdu", () => {
+      expect(tekstyOstrzezen("bledne-skaly", "2027-01-10", { godzina: "11:30" })).toEqual([
+        "Poza sezonem: bez biletów, na własne ryzyko",
+        "Droga na parking górny zamknięta",
+      ]);
+    });
+
+    it("Błędne Skały 15.05.2027: godziny nieznane zamiast braku godzin", () => {
+      expect(tekstyOstrzezen("bledne-skaly", "2027-05-15", { godzinaBiletu: 10 })).toEqual([
+        "Godziny nieznane – otwarcie sezonu nieogłoszone",
+      ]);
+    });
+
+    it("Błędne Skały 10:30 w lipcu: okno wjazdu tylko dla jadących autem", () => {
+      expect(
+        tekstyOstrzezen("bledne-skaly", "2027-07-10", { godzina: "10:30", godzinaBiletu: 10 }),
+      ).toEqual(["Autem na parking górny: wjazd :00–:15"]);
+    });
+
+    it("Kopalnia Złota 10.07.2027 wejście 15:00 na 90 min: bez fałszywego zamknięcia", () => {
+      expect(
+        tekstyOstrzezen("kopalnia-zlota", "2027-07-10", { godzina: "15:00", czasMinut: 90 }),
+      ).toEqual([]);
+    });
+
+    it("Jaskinia Niedźwiedzia 16:30 na 45 min: wejście przed ostatnim, bez ostrzeżenia godzin", () => {
+      expect(
+        tekstyOstrzezen("jaskinia-niedzwiedzia", "2027-07-10", { godzina: "16:30", czasMinut: 45 }),
+      ).toEqual(["Wymagana rezerwacja"]);
+    });
   });
 });

@@ -94,3 +94,10 @@ Założenia (agent):
 - Pasek „Jest nowa wersja · Odśwież” na górze ekranu, jasny panel z granatowym przyciskiem, bez przycisku zamknięcia; wspólne miejsce z komunikatem błędu (dół zajmują przyciski ekranów). (założenie)
 - Aplikacja co godzinę, gdy jest sieć, pyta o nową wersję (bywa otwarta godzinami). Bez komunikatu „gotowa do pracy offline”. (założenie)
 - Do zapisu w telefonie wchodzą tylko fonty z alfabetem łacińskim (z polskimi znakami); pliki map nie wchodzą (pobierane osobno). Razem ok. 354 KB. (założenie)
+
+## 2026-12-12 · Złe rady w ostrzeżeniach
+
+- Poza sezonem PNGS jeden chip „Poza sezonem: bez biletów, na własne ryzyko” zamiast godzin i biletu godzinowego; przy Błędnych Skałach dodatkowo „Droga na parking górny zamknięta”. Powód: poza sezonem trasa jest bez obsługi i bez biletów (komunikat PNGS). Odrzucone: zostawić „Brak godzin otwarcia”.
+- Zakres poza sezonem tylko ze źródła: Błędne Skały 12.11–30.04 (FAQ: droga zamknięta listopad–kwiecień), Szczeliniec 12.11–31.12 (od 1.01 do otwarcia sezonu źródła milczą). Dni bez godzin przed ogłoszonym otwarciem sezonu: chip „Godziny nieznane – otwarcie sezonu nieogłoszone”. (założenie)
+- Gdy źródło podaje ostatnie wejście (Jaskinia, Kopalnia), sprawdzamy tylko godzinę wejścia, nie koniec zwiedzania. Powód: godziny wyjścia źródła nie podają.
+- Okno wjazdu Błędnych Skał: tekst „Autem na parking górny: wjazd :00–:15”, nadal tylko gdy godzina wypada poza oknem; bez nowego pola w zapisie podróży. Odrzucone: pole „dojazd autem” w punkcie (zmiana formatu zapisu). (założenie: chip tylko poza oknem, bo chipy znaczą problem)
