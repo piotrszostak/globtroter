@@ -1,15 +1,19 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { wczytajPodroze, zapiszPodroz } from "./baza/baza-podrozy";
+  import { wczytajPodroze, wczytajPoprawki, wczytajWlasne, zapiszPodroz } from "./baza/baza-podrozy";
+  import { opisRegionu } from "./dane/regiony";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
   import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
   import PlanDnia from "./ekrany/PlanDnia.svelte";
   import { kolejkaZapisu } from "./logika/kolejka-zapisu";
   import { obserwujNowaWersje } from "./logika/nowa-wersja";
   import type { Podroz } from "./logika/podroz";
+  import { zastosujPoprawki, type Poprawka, type WlasnaAtrakcja } from "./logika/poprawki";
   import { registerSW } from "virtual:pwa-register";
 
   let podroze = $state.raw<Podroz[]>([]);
+  let poprawki = $state.raw<Poprawka[]>([]);
+  let wlasne = $state.raw<WlasnaAtrakcja[]>([]);
   let otwartaId = $state<string | null>(null);
   let bladZapisu = $state<string | null>(null);
   let jestNowaWersja = $state(false);
@@ -17,6 +21,10 @@
   const nowaWersja = obserwujNowaWersje(registerSW, (widoczny) => (jestNowaWersja = widoczny));
 
   const otwarta = $derived(podroze.find((podroz) => podroz.id === otwartaId));
+  const daneOtwartej = $derived.by(() => {
+    const dane = otwarta && opisRegionu(otwarta.regionId)?.dane;
+    return dane ? zastosujPoprawki(dane, poprawki, wlasne) : undefined;
+  });
 
   onMount(() => {
     wczytajPodroze()
@@ -27,6 +35,14 @@
         }
       })
       .catch((blad: unknown) => (bladZapisu = `Nie udało się wczytać podróży: ${String(blad)}`));
+    Promise.all([wczytajPoprawki(), wczytajWlasne()])
+      .then(([wczytanePoprawki, wczytaneWlasne]) => {
+        poprawki = wczytanePoprawki.lista;
+        wlasne = wczytaneWlasne.lista;
+        const uszkodzone = wczytanePoprawki.uszkodzone + wczytaneWlasne.uszkodzone;
+        if (uszkodzone > 0) bladZapisu = `Pominięto uszkodzone poprawki danych: ${uszkodzone}`;
+      })
+      .catch((blad: unknown) => (bladZapisu = `Nie udało się wczytać poprawek danych: ${String(blad)}`));
   });
 
   const zapiszPoKolei = kolejkaZapisu(zapiszPodroz);
@@ -67,7 +83,7 @@
 {/if}
 
 {#if otwarta}
-  <PlanDnia podroz={otwarta} onZmiana={zapisz} onWroc={() => (otwartaId = null)} />
+  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onWroc={() => (otwartaId = null)} />
 {:else}
   <ListaPodrozy {podroze} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}

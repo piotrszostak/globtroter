@@ -16,6 +16,8 @@ export type Fakt<T> = {
   zrodlo: string;
   sprawdzono: Data;
   uwaga?: string;
+  /** Klucz własnej poprawki użytkownika, gdy wartość pochodzi z niej, a nie z pliku regionu. */
+  poprawka?: string;
 };
 
 export type OknoOtwarcia = {
@@ -65,6 +67,8 @@ export type Atrakcja = {
   /** `wartosc: null`: data otwarcia sezonu nieogłoszona, dni bez okna godzin mają godziny nieznane. */
   otwarcieSezonu?: Fakt<Data>;
   zasady: Fakt<string>[];
+  /** Atrakcja dodana przez użytkownika, spoza pliku regionu. */
+  wlasna?: boolean;
 };
 
 export type Region = {

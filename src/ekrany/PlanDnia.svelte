@@ -6,18 +6,20 @@
   import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
   import type { Podroz, Punkt } from "../logika/podroz";
   import { tekstRokuDanych } from "../logika/rok-danych";
-  import type { Atrakcja } from "../logika/region";
+  import type { Atrakcja, Region } from "../logika/region";
 
   type Wlasciwosci = {
     podroz: Podroz;
+    /** Dane regionu z poprawkami i własnymi atrakcjami użytkownika. */
+    dane: Region | undefined;
     onZmiana: (podroz: Podroz) => void;
     onWroc: () => void;
   };
 
-  let { podroz, onZmiana, onWroc }: Wlasciwosci = $props();
+  let { podroz, dane, onZmiana, onWroc }: Wlasciwosci = $props();
 
   const region = $derived(opisRegionu(podroz.regionId));
-  const atrakcje = $derived(region?.dane?.atrakcje ?? []);
+  const atrakcje = $derived(dane?.atrakcje ?? []);
 
   let wybranaData = $state<string | null>(null);
   const dzien = $derived(podroz.dni.find((kandydat) => kandydat.data === wybranaData) ?? podroz.dni[0]);
