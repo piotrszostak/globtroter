@@ -3,6 +3,7 @@
   import { wczytajPodroze, zapiszPodroz } from "./baza/baza-podrozy";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
   import PlanDnia from "./ekrany/PlanDnia.svelte";
+  import { kolejkaZapisu } from "./logika/kolejka-zapisu";
   import type { Podroz } from "./logika/podroz";
 
   let podroze = $state.raw<Podroz[]>([]);
@@ -22,22 +23,25 @@
       .catch((blad: unknown) => (bladZapisu = `Nie udało się wczytać podróży: ${String(blad)}`));
   });
 
+  const zapiszPoKolei = kolejkaZapisu(zapiszPodroz);
+
+  // Stan zmienia się od razu, żeby następna zmiana liczyła się od tej, a nie od wersji sprzed zapisu.
   async function zapisz(podroz: Podroz) {
+    const istnieje = podroze.some((zapisana) => zapisana.id === podroz.id);
+    podroze = istnieje
+      ? podroze.map((zapisana) => (zapisana.id === podroz.id ? podroz : zapisana))
+      : [...podroze, podroz];
     try {
-      await zapiszPodroz(podroz);
+      await zapiszPoKolei(podroz);
       bladZapisu = null;
-      const istnieje = podroze.some((zapisana) => zapisana.id === podroz.id);
-      podroze = istnieje
-        ? podroze.map((zapisana) => (zapisana.id === podroz.id ? podroz : zapisana))
-        : [...podroze, podroz];
     } catch (blad) {
       bladZapisu = `Nie udało się zapisać zmian: ${String(blad)}`;
     }
   }
 
-  async function utworz(podroz: Podroz) {
-    await zapisz(podroz);
+  function utworz(podroz: Podroz) {
     otwartaId = podroz.id;
+    void zapisz(podroz);
   }
 </script>
 
