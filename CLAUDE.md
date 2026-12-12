@@ -27,6 +27,8 @@ Pułapki:
 - Schowek npm jest w projekcie (`.npmrc`: `cache=.npm-cache`), bo sandbox nie pisze do `~/.npm`. Wersje bibliotek przypięte dokładnie (`save-exact`).
 - TypeScript zostaje na 6.x, dopóki svelte-check nie wspiera 7.0 (wspiera od 7.1).
 - Oxfmt formatuje tylko pliki z komendy `formatuj`; bez ścieżek przeformatowałby dokumenty i pliki startera.
+- Dane zapisywane do IndexedDB trzymaj w `$state.raw` (albo zapisuj `$state.snapshot`): głębokie proxy z `$state` nie przejdą przez kopiowanie do bazy.
+- Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
 
 # Jak ze mną pracować
 
