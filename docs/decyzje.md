@@ -123,3 +123,23 @@ Założenia (agent):
 
 - Układ „tabelka + i”: po stuknięciu w kartę wiersze Godziny (dnia z planu), Bilety, Wejście, Dojazd, Zasady, po jednej linijce; uwagi i źródło wiersza po stuknięciu „i”; pod spodem data sprawdzenia. Powód: krótko na telefonie w terenie, źródło o jedno stuknięcie. Odrzucone: sekcje z pełnymi godzinami sezonu i źródłem pod każdą (długa karta).
 - Wiersz „Godziny” pokazuje godziny dnia z planu, nie cały sezon. Poza sezonem wiersza „Bilety” nie ma (zgodnie z decyzją „Plan rozwoju”). Fakt, którego źródło nie podaje: „Nie podano”, a w szczegółach, czego szukano. (założenie)
+
+## 2026-12-12 · Własne poprawki danych atrakcji (/wypytaj)
+
+Nowy powód do zmiany decyzji „Dane atrakcji: przygotowany plik” (wpis „Ustalenia przed budową MVP”): planowanie i aktualizacja danych mają działać bez sesji z Claude'em.
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Zakres | Poprawki istniejących atrakcji + własne atrakcje w regionie | Coroczne zmiany cen i godzin oraz brakujące miejsca bez Claude'a | Tylko poprawki; także nowe regiony |
+| Miejsce | „Popraw” pod źródłem w szczegółach wiersza („i”); formularz tylko tego wiersza | Poprawiasz to, co właśnie czytasz | Jeden formularz całej atrakcji |
+| Godziny | Lista okresów sezonu (od–do, otwarcie, zamknięcie, ostatnie wejście) + dni zamknięcia + okres poza sezonem | Ten sam kształt co plik, działa dla ostrzeżeń w każdym roku | Godziny tylko na daty wyjazdu; zamknięcia tylko z pliku |
+| Źródło | Data sprawdzenia = dziś; źródło: link albo „sprawdzone na miejscu” | Zasada „źródło i data” zostaje, w terenie bez szukania linku | Link wymagany; źródło opcjonalne |
+| Pierwszeństwo | Nowsza data sprawdzenia wygrywa; starsza poprawka widoczna jako „zastąpiona”, do usunięcia | Zawsze najbardziej aktualna informacja | Poprawka zawsze wygrywa |
+| Kopia | Poprawki i własne atrakcje w tym samym pliku kopii; stare kopie dalej się wczytują | Odinstalowanie nie kasuje poprawek | Osobny plik; bez kopii |
+| Własna atrakcja | Z „Dodaj punkt”: „+ Nowa atrakcja regionu” (nazwa, miejscowość), reszta przez „Popraw” | Dodajesz, gdy potrzebujesz | Osobny ekran „Atrakcje regionu” |
+| Położenie | Własne atrakcje bez położenia; „wskaż na mapie” w etapie mapy | Łatwiej palcem niż współrzędnymi | Współrzędne od razu |
+
+Założenia (agent):
+- „Wróć do danych z pliku” usuwa poprawkę, z paskiem „Cofnij”. (założenie)
+- Własnej atrakcji użytej w podróży nie da się usunąć. (założenie)
+- Okno wjazdu i data otwarcia sezonu tylko z pliku regionu. (założenie)
