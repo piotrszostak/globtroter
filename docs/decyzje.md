@@ -108,3 +108,13 @@ Założenia (agent):
 - Ta sama podróż już w aplikacji → dodawana jako „Nazwa (kopia)” z nowym id (wybór użytkownika). Odrzucone: zastąpienie obecnej, pominięcie istniejących.
 - Format pliku: `{ rodzaj: "globtroter-kopia", wersjaKopii: 1, utworzono, podroze: [zapis podróży jak w bazie] }`; przyjmowany też plik z jedną podróżą. Uszkodzone podróże pomijane i liczone. Stały przykład: `src/logika/przyklady/kopia-wersja-1.json`. (założenie)
 - Bez podróży przycisk „Zapisz kopię” jest schowany; „Wczytaj z pliku” zostaje (nowy telefon). (założenie)
+
+## 2026-12-12 · Plan rozwoju (/wypytaj)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Kolejność | E1 domknięcie planu dnia → E2 Android → E3 mapa offline → E5 pogoda i Odkrywaj → potem trasy, eksport i .ics, Hel i Kampinos, pociągi, wersja natywna | Pierwszy wyjazd za 1–3 miesiące; najbardziej brakuje mapy | Pogoda albo eksport przed mapą; wszystko po kolei bez terminu |
+| Region testowy | Dolina Kłodzka (wybór agenta na prośbę użytkownika) | Jedyny z gotowymi danymi | Hel lub Kampinos najpierw; nowy region |
+| Karta poza sezonem | Cena i pytanie o godzinę biletu schowane; wracają, gdy dzień jest w sezonie | Karta nie przeczy sama sobie | Wyszarzyć z dopiskiem „w sezonie” |
+| Rozwinięta karta atrakcji | Godziny, ceny, limity, zasady i uwagi; przy każdej grupie źródło i data sprawdzenia | W terenie nie trzeba szukać strony | Tylko zasady i źródło |
+| Dane z innego roku | Szary chip „dane z 2026”, gdy rok dnia planu różni się od roku sprawdzenia | Uczciwie, bez zgadywania nowych cen | Jedna uwaga na podróż; nic |
