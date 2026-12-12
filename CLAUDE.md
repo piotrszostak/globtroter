@@ -30,6 +30,8 @@ Pułapki:
 - Dane zapisywane do IndexedDB trzymaj w `$state.raw` (albo zapisuj `$state.snapshot`): głębokie proxy z `$state` nie przejdą przez kopiowanie do bazy.
 - Pliki map regionów (`public/mapy/*.pmtiles`) są poza gitem; brak pliku po klonie → odtworzyć komendą z `docs/plany/mapa.md`.
 - Działanie offline i pasek „Odśwież” sprawdzasz tylko na zbudowanej wersji (`npm run build`, potem podgląd `globtroter-wydanie`, port 4173): w `npm run dev` service worker jest wyłączony. Pasek pojawia się dopiero, gdy na serwerze jest inna wersja niż zapisana w przeglądarce.
+- Chipy punktu w planie dnia są kluczowane po `rodzaj` ostrzeżenia: jeden punkt nie może dostać dwóch ostrzeżeń tego samego rodzaju (Svelte rzuci błąd), nowy komunikat = nowy rodzaj.
+- Do sprawdzania ostrzeżeń w podglądzie wczytaj próbną podróż przez „Wczytaj z pliku” (wzór: `src/logika/przyklady/kopia-wersja-1.json`), a po sprawdzeniu ją usuń.
 - Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
 - Bramka odrzuca commit, gdy w `src` zostały zmiany spoza niego (także nowe pliki): przy kilku naprawach naraz odłóż pozostałe `git stash push -u -- <pliki>` (wcześniej cofnij `git add -N` przez `git reset -- <pliki>`), commituj po jednej i przywróć `git stash pop`.
 
