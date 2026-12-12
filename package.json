@@ -1,0 +1,25 @@
+{
+  "name": "globtroter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "formatuj": "oxfmt src index.html vite.config.ts svelte.config.js package.json tsconfig.json",
+    "sprawdz": "oxfmt --check src index.html vite.config.ts svelte.config.js package.json tsconfig.json && oxlint --type-aware --deny-warnings src && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "svelte": "5.60.2",
+    "svelte-check": "4.8.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

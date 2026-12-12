@@ -1,0 +1,21 @@
+:root {
+  --granat: #1f3b4a;
+  --akcent: #f2b84b;
+  --tlo: #f7f3ea;
+  --panel: #fbf8f1;
+  --tekst: #16262f;
+  --tekst-cichy: #5a6b73;
+  --promien-panelu: 28px;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--tekst);
+  background: var(--tlo);
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: Fraunces, Georgia, serif;
+}

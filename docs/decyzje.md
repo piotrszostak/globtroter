@@ -27,3 +27,18 @@ Założenia (agent):
 - Mapa: MapLibre GL JS + PMTiles z buildów Protomaps, wycięte do 3 regionów (`docs/badania/zrodla-licencje.md`). (założenie, do potwierdzenia kartą przy instalacji bibliotek)
 - Rozkłady: GTFS z mkuran.pl (`polish_trains.zip`, `warsaw.zip`), połączenia liczone własnym prostym algorytmem. (założenie)
 - Pogoda: Open-Meteo z podpisem „Weather data by Open-Meteo.com”. (założenie)
+
+## 2026-12-12 · Narzędzia projektu (/nowy-projekt)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Sposób pracy | Jak w zasadach startera: polski, bez czytania kodu, agent commituje sam po bramce, karty decyzji, dziennik w `docs/decyzje.md`, wszystkie skille | Zgodne z zasadami ogólnymi użytkownika | Zmiany ustawień |
+| Język | TypeScript | Kształt danych regionu pilnowany przed uruchomieniem; łatwiej przenieść do natywnej | JavaScript |
+| Gdzie narzędzia | Node z systemu, w sandboxie | Prościej niż kontener | Kontener Podmana; później |
+| Ekrany i testy | Svelte 5.60.2 + Vitest 5.1.2 na Vite 8.4.2; wersja natywna później przez Capacitor | Ten sam kod przejdzie na telefon bez przepisywania; najwięcej gotowych rozwiązań dla map i PWA | Preact → Expo; Dioxus (Rust) |
+| Formatowanie i lint | Oxfmt 0.82.0 (przypięty) + Oxlint 1.97.0 z `--type-aware` (oxlint-tsgolint 7.0.2009) | Szybkie, jedno źródło | Prettier + ESLint; Biome |
+| Typy w ekranach | svelte-check 4.8.0 + TypeScript 6.0.3 | svelte-check nie wspiera TS 7.0 (wymaga 6.x albo ≥7.1) | Bez sprawdzania typów w ekranach |
+
+Założenia (agent):
+- Fonty Fraunces i Inter na razie z Google Fonts (link w `index.html`); przed pracą offline trzeba je hostować w aplikacji. (założenie)
+- Bilet godzinowy PNGS: wejście H:00–H:59, w następnej godzinie tylko przeniesienie w kasie, potem przepada (regulamin zakupu online § 3 ust. 2 i FAQ pngs.gov.pl, sprawdzone 2026-12-12). (założenie co do odczytu „spóźnienia większego niż godzina”)

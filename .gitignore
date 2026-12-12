@@ -16,3 +16,8 @@ _prototyp/
 *.p12
 *.pem
 key.properties
+
+# Zależności i wyniki budowy
+node_modules/
+dist/
+.npm-cache/

@@ -4,7 +4,28 @@
 
 ## Ten projekt
 
-Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruchom, testuj jeden plik, sprawdź wszystko, zbuduj), mapa katalogów, zasady i pułapki tej aplikacji.
+Globtroter: mobilny planer podróży dla jednej osoby, działający offline (PWA w przeglądarce na Androidzie, później natywna przez Capacitor). Svelte 5 + TypeScript 6 + Vite, testy Vitest, formatowanie Oxfmt, lint Oxlint, typy svelte-check. Narzędzia z systemu, w sandboxie (bez kontenera).
+
+Komendy:
+- podgląd: panel podglądu, konfiguracja `globtroter` (`npm run dev`, port 5173)
+- test jednego pliku: `npx vitest run src/logika/<plik>.test.ts`
+- formatowanie: `npm run formatuj`
+- sprawdź wszystko (to samo robi bramka): `npm run sprawdz`
+- zbuduj: `npm run build` (wynik w `dist/`)
+
+Mapa katalogów:
+- `src/logika/` – czysta logika w TS z testami obok (`*.test.ts`), bez Svelte, żeby przeszła do wersji natywnej
+- `src/ekrany/` – ekrany Svelte; `src/styl.css` – kolory i fonty z makiet
+- `docs/decyzje.md` – decyzje; `docs/badania/` – zasady parków i licencje źródeł ze stroną i datą
+- makiety: płótno „globtroter” (link w `docs/decyzje.md`)
+
+Pułapki:
+- Każda dana atrakcji (godziny, ceny, limity, zasady) ma źródło i datę sprawdzenia; czego oficjalna strona nie podaje, nie zgadujesz.
+- Pod każdą mapą podpis „© OpenStreetMap”; przy pogodzie „Weather data by Open-Meteo.com”.
+- Ocen z Google, Foursquare ani Yelp nie zapisujesz (zabraniają tego ich warunki).
+- Schowek npm jest w projekcie (`.npmrc`: `cache=.npm-cache`), bo sandbox nie pisze do `~/.npm`. Wersje bibliotek przypięte dokładnie (`save-exact`).
+- TypeScript zostaje na 6.x, dopóki svelte-check nie wspiera 7.0 (wspiera od 7.1).
+- Oxfmt formatuje tylko pliki z komendy `formatuj`; bez ścieżek przeformatowałby dokumenty i pliki startera.
 
 # Jak ze mną pracować
 
