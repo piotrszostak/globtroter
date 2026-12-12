@@ -1,4 +1,5 @@
 import { minutyOdPolnocy } from "./bilet-godzinowy";
+import { nowyIdentyfikator } from "./identyfikator";
 import type { Dzien, Podroz, Punkt } from "./podroz";
 import type { Data, Godzina } from "./region";
 
@@ -35,7 +36,7 @@ export function utworzPodroz({ nazwa, regionId, dataOd, dataDo }: NowaPodroz): P
     data: new Date(poczatek + numer * DOBA_MS).toISOString().slice(0, 10),
     punkty: [],
   }));
-  return { id: crypto.randomUUID(), nazwa, regionId, dni };
+  return { id: nowyIdentyfikator(), nazwa, regionId, dni };
 }
 
 function posortowane(punkty: Punkt[]): Punkt[] {
@@ -63,11 +64,27 @@ function sprawdzIstnienie(punkty: Punkt[], punktId: string): void {
   }
 }
 
+/** Te same warunki co przy odczycie zapisu (`podrozZDokumentu`), żeby zapisany plan dało się potem wczytać. */
+function sprawdzPunkt({ nazwa, atrakcjaId, godzina, czasMinut, godzinaBiletu }: NowyPunkt): void {
+  if (nazwa.trim() === "") throw new Error("Podaj nazwę punktu");
+  if (atrakcjaId === "") throw new Error("Punkt ma puste odwołanie do atrakcji");
+  minutyOdPolnocy(godzina);
+  if (!Number.isInteger(czasMinut) || czasMinut < 1) {
+    throw new Error("Czas pobytu musi być pełną liczbą minut, co najmniej 1");
+  }
+  if (
+    godzinaBiletu !== undefined &&
+    (!Number.isInteger(godzinaBiletu) || godzinaBiletu < 0 || godzinaBiletu > 23)
+  ) {
+    throw new Error("Godzina biletu musi być pełną godziną od 0 do 23");
+  }
+}
+
 export function dodajPunkt(podroz: Podroz, data: Data, nowyPunkt: NowyPunkt): Podroz {
-  minutyOdPolnocy(nowyPunkt.godzina);
+  sprawdzPunkt(nowyPunkt);
   return zmienPunktyDnia(podroz, data, (punkty) => [
     ...punkty,
-    { ...nowyPunkt, id: crypto.randomUUID() },
+    { ...nowyPunkt, id: nowyIdentyfikator() },
   ]);
 }
 

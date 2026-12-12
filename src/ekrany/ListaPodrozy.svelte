@@ -1,6 +1,7 @@
 <script lang="ts">
   import { REGIONY, opisRegionu } from "../dane/regiony";
   import { zakresDat } from "../logika/daty";
+  import { nowyIdentyfikator } from "../logika/identyfikator";
   import { kopiaZPodrozy, nazwaPlikuKopii, odczytajKopie, opisWczytania } from "../logika/kopia-podrozy";
   import { liczbaZRzeczownikiem } from "../logika/odmiana";
   import { utworzPodroz } from "../logika/plan";
@@ -68,7 +69,7 @@
     const wynik = odczytajKopie(
       tekst,
       podroze.map(({ id }) => id),
-      () => crypto.randomUUID(),
+      nowyIdentyfikator,
     );
     if ("blad" in wynik) {
       komunikatKopii = { tekst: wynik.blad, blad: true };

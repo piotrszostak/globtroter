@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Podroz } from "./podroz";
 import { dodajPunkt, usunPunkt, utworzPodroz, zmienGodzinePunktu } from "./plan";
+import { dokumentZPodrozy, podrozZDokumentu } from "./zapis-podrozy";
 
 function podrozNaWeekend(): Podroz {
   return utworzPodroz({
@@ -117,5 +118,57 @@ describe("punkty dnia", () => {
     ).toThrow();
     expect(() => zmienGodzinePunktu(podroz, "2027-01-01", "brak", "10:00")).toThrow();
     expect(() => usunPunkt(podroz, "2027-01-01", "brak")).toThrow();
+  });
+});
+
+describe("sprawdzenia nowego punktu", () => {
+  const podroz = podrozNaWeekend();
+  const dodaj = (punkt: Partial<Parameters<typeof dodajPunkt>[2]>) =>
+    dodajPunkt(podroz, "2027-01-01", { nazwa: "A", godzina: "09:00", czasMinut: 30, ...punkt });
+
+  it("odrzuca czas pobytu, który nie jest liczbą całkowitą co najmniej 1", () => {
+    for (const czasMinut of [0, -5, 1.5, Number.NaN, Infinity]) {
+      expect(() => dodaj({ czasMinut })).toThrow("Czas pobytu");
+    }
+    expect(dodaj({ czasMinut: 1 }).dni[1]?.punkty).toHaveLength(1);
+  });
+
+  it("odrzuca godzinę biletu spoza pełnych godzin 0–23", () => {
+    for (const godzinaBiletu of [-1, 24, 10.5, Number.NaN]) {
+      expect(() => dodaj({ godzinaBiletu })).toThrow("Godzina biletu");
+    }
+    expect(dodaj({ godzinaBiletu: 0 }).dni[1]?.punkty[0]?.godzinaBiletu).toBe(0);
+    expect(dodaj({ godzinaBiletu: 23 }).dni[1]?.punkty[0]?.godzinaBiletu).toBe(23);
+  });
+
+  it("odrzuca pustą nazwę i puste odwołanie do atrakcji", () => {
+    expect(() => dodaj({ nazwa: "" })).toThrow("nazwę");
+    expect(() => dodaj({ nazwa: "   " })).toThrow("nazwę");
+    expect(() => dodaj({ atrakcjaId: "" })).toThrow();
+  });
+});
+
+describe("plan zgodny z odczytem zapisu", () => {
+  it("podróż po utworzeniu, dodaniu, przesunięciu i usunięciu punktów przechodzi odczyt bez zmian", () => {
+    const pusta = podrozNaWeekend();
+    expect(podrozZDokumentu(dokumentZPodrozy(pusta))).toEqual(pusta);
+
+    let podroz = dodajPunkt(pusta, "2027-01-01", {
+      atrakcjaId: "blednie-skaly",
+      nazwa: "Błędne Skały",
+      godzina: "09:00",
+      czasMinut: 120,
+      godzinaBiletu: 9,
+    });
+    podroz = dodajPunkt(podroz, "2027-01-01", { nazwa: "Obiad", godzina: "13:00", czasMinut: 60 });
+    podroz = dodajPunkt(podroz, "2027-01-02", { nazwa: "Spacer", godzina: "10:00", czasMinut: 1 });
+    const [skaly, obiad] = podroz.dni[1]?.punkty ?? [];
+    podroz = zmienGodzinePunktu(podroz, "2027-01-01", obiad?.id ?? "", "08:00");
+    expect(podrozZDokumentu(dokumentZPodrozy(podroz))).toEqual(podroz);
+
+    podroz = usunPunkt(podroz, "2027-01-01", skaly?.id ?? "");
+    const odczytana = podrozZDokumentu(JSON.parse(JSON.stringify(dokumentZPodrozy(podroz))));
+    expect(odczytana).toEqual(podroz);
+    expect(odczytana.dni[1]?.punkty.map((punkt) => punkt.nazwa)).toEqual(["Obiad"]);
   });
 });
