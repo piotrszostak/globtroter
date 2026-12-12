@@ -2,13 +2,19 @@
   import { onMount } from "svelte";
   import { wczytajPodroze, zapiszPodroz } from "./baza/baza-podrozy";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
+  import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
   import PlanDnia from "./ekrany/PlanDnia.svelte";
   import { kolejkaZapisu } from "./logika/kolejka-zapisu";
+  import { obserwujNowaWersje } from "./logika/nowa-wersja";
   import type { Podroz } from "./logika/podroz";
+  import { registerSW } from "virtual:pwa-register";
 
   let podroze = $state.raw<Podroz[]>([]);
   let otwartaId = $state<string | null>(null);
   let bladZapisu = $state<string | null>(null);
+  let jestNowaWersja = $state(false);
+
+  const nowaWersja = obserwujNowaWersje(registerSW, (widoczny) => (jestNowaWersja = widoczny));
 
   const otwarta = $derived(podroze.find((podroz) => podroz.id === otwartaId));
 
@@ -45,8 +51,15 @@
   }
 </script>
 
-{#if bladZapisu}
-  <p class="blad" role="alert">{bladZapisu}</p>
+{#if bladZapisu || jestNowaWersja}
+  <div class="komunikaty">
+    {#if bladZapisu}
+      <p class="blad" role="alert">{bladZapisu}</p>
+    {/if}
+    {#if jestNowaWersja}
+      <PasekNowejWersji onOdswiez={() => void nowaWersja.odswiez()} />
+    {/if}
+  </div>
 {/if}
 
 {#if otwarta}
@@ -56,11 +69,17 @@
 {/if}
 
 <style>
-  .blad {
+  .komunikaty {
     position: fixed;
-    inset-block-start: 8px;
+    inset-block-start: calc(8px + env(safe-area-inset-top));
     inset-inline: 8px;
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .blad {
     margin: 0;
     padding: 10px 12px;
     border-radius: 12px;

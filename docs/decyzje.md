@@ -83,3 +83,14 @@ Założenia (agent):
 - Wybór: naniesiona nowa sekcja zasad „Źródła i licencje” (tylko open source, przy podobnych opcjach europejskie, bez płatnych usług i prób, grafiki i dźwięki z domeny publicznej ze źródłem, „dlaczego” przy każdej propozycji) i kraj pochodzenia na karcie nowej biblioteki.
 - Powód: zmiana wzoru startera (commit 8b3ba66); projekt zmieniał w `CLAUDE.md` tylko sekcję „Ten projekt”, więc bez kolizji.
 - Pominięte: nic.
+
+## 2026-12-12 · Plaster „offline”
+
+- Zapis aplikacji w telefonie: vite-plugin-pwa 2.0.0 (MIT) z Workboxem 7.4.1 (MIT). Powód: dojrzałe rozwiązanie, samo tworzy listę plików i obsługę „Odśwież”; odrzucony własny service worker (więcej pracy i ryzyko, że stara wersja nie zejdzie z telefonu). Uwaga: `npm audit` – 4 umiarkowane w `glob`/`minimatch`, tylko przy budowaniu.
+- Fonty Fraunces i Inter z pakietów Fontsource 5.3.2 (OFL 1.1), już nie z Google Fonts (zamyka założenie z wpisu „Narzędzia projektu”). Odrzucone: pliki ręcznie w projekcie.
+- Ikona: globus na stojaku „Maki7-globe.svg” (Mapbox, CC0, Wikimedia Commons), żółty na granacie. Odrzucone: globus z siatką (czytelniejszy, ale pospolity). Źródło w `docs/badania/zrodla-licencje.md`.
+
+Założenia (agent):
+- Pasek „Jest nowa wersja · Odśwież” na górze ekranu, jasny panel z granatowym przyciskiem, bez przycisku zamknięcia; wspólne miejsce z komunikatem błędu (dół zajmują przyciski ekranów). (założenie)
+- Aplikacja co godzinę, gdy jest sieć, pyta o nową wersję (bywa otwarta godzinami). Bez komunikatu „gotowa do pracy offline”. (założenie)
+- Do zapisu w telefonie wchodzą tylko fonty z alfabetem łacińskim (z polskimi znakami); pliki map nie wchodzą (pobierane osobno). Razem ok. 354 KB. (założenie)

@@ -71,6 +71,15 @@ Luka: lokalne autobusy w okolicach Kłodzka i na Helu – nie znaleziono feedów
 
 ---
 
+## 7. Fonty i działanie offline
+
+| Źródło | Licencja | Wymagane uznanie autorstwa | Offline OK? | Koszt | Ryzyko |
+|---|---|---|---|---|---|
+| **Fraunces** (pakiet `@fontsource-variable/fraunces` 5.3.2) | SIL OFL 1.1; © 2020 The Fraunces Project Authors, github.com/undercasetype/Fraunces (plik `LICENSE` w pakiecie) | nie w aplikacji; licencja jedzie z pakietem, nie wolno sprzedawać samych fontów | **tak** – pliki w paczce aplikacji | 0 zł | niskie |
+| **Inter** (pakiet `@fontsource-variable/inter` 5.3.2) | SIL OFL 1.1; © 2016 The Inter Project Authors, github.com/rsms/inter (plik `LICENSE` w pakiecie) | jak wyżej | **tak** | 0 zł | niskie |
+| **Ikona aplikacji** (`public/ikony/`: `ikona.svg` i PNG 180/192/512 z niej) | CC0; „Maki7-globe.svg”, Mapbox (ikony Maki), https://commons.wikimedia.org/wiki/File:Maki7-globe.svg, plik https://upload.wikimedia.org/wikipedia/commons/e/e0/Maki7-globe.svg | nie (podane i tak) | **tak** | 0 zł | niskie; przekolorowana i na tle aplikacji |
+| **vite-plugin-pwa** 2.0.0 + **Workbox** 7.4.1 (zapis aplikacji w telefonie) | MIT (npm, sprawdzone 2026-12-12) | nie | **tak** | 0 zł | niskie; `npm audit`: 4 umiarkowane w `glob`/`minimatch`, używanych tylko przy budowaniu na naszych plikach |
+
 ## Rekomendowany stos
 
 1. **Mapa: MapLibre Native (Android/iOS) albo MapLibre GL JS (PWA) + PMTiles z buildu Protomaps**, wycięty `pmtiles extract` dla trzech regionów i skopiowany do aplikacji/pamięci telefonu.

@@ -6,7 +6,9 @@
   --tekst: #16262f;
   --tekst-cichy: #5a6b73;
   --promien-panelu: 28px;
-  font-family: Inter, system-ui, sans-serif;
+  --font-tekst: "Inter Variable", system-ui, sans-serif;
+  --font-tytul: "Fraunces Variable", Georgia, serif;
+  font-family: var(--font-tekst);
   color: var(--tekst);
   background: var(--tlo);
 }
@@ -17,5 +19,5 @@ body {
 
 h1,
 h2 {
-  font-family: Fraunces, Georgia, serif;
+  font-family: var(--font-tytul);
 }

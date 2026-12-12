@@ -219,7 +219,7 @@
   }
 
   .tytul {
-    font-family: Fraunces, Georgia, serif;
+    font-family: var(--font-tytul);
     font-size: 19px;
     font-weight: 600;
     color: var(--granat);
@@ -263,7 +263,7 @@
     border: 1px solid #d5dcda;
     border-radius: 12px;
     background: #fff;
-    font: 400 15px Inter, system-ui, sans-serif;
+    font: 400 15px var(--font-tekst);
     color: var(--tekst);
   }
 
@@ -304,7 +304,7 @@
     block-size: 52px;
     padding: 0 20px;
     border-radius: 26px;
-    font: 600 15px Inter, system-ui, sans-serif;
+    font: 600 15px var(--font-tekst);
     display: flex;
     align-items: center;
     justify-content: center;

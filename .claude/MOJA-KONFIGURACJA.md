@@ -21,7 +21,7 @@ Założony ze startera. Dopasowany przez `/nowy-projekt` 2026-12-12. Następny p
 | Dziennik decyzji | `docs/decyzje.md` | decyzje o aplikacji z powodem i odrzuconymi opcjami | — |
 | Opis projektu | `CLAUDE.md`, sekcja „Ten projekt” | komendy, mapa katalogów, pułapki Globtrotera | usuń linie |
 | Sprawdzanie w bramce | `.githooks/pre-commit`, `SPRAWDZANE` i `SPRAWDZENIE` | przed commitem `npm run sprawdz`: formatowanie (Oxfmt), lint z typami (Oxlint), typy ekranów (svelte-check), testy (Vitest) | wyczyść obie zmienne |
-| Panel podglądu | `.claude/launch.json` | konfiguracja `globtroter`: `npm run dev` na porcie 5173, bez automatycznej weryfikacji | usuń plik |
+| Panel podglądu | `.claude/launch.json` | konfiguracja `globtroter`: `npm run dev` na porcie 5173; `globtroter-wydanie`: `npm run preview` na porcie 4173 (zbudowana wersja, do sprawdzania offline – najpierw `npm run build`); bez automatycznej weryfikacji | usuń plik |
 | Schowek npm w projekcie | `.npmrc` (`cache=.npm-cache`, `save-exact=true`) | npm działa w sandboxie bez zapisu do `~/.npm`; wersje bibliotek przypięte | usuń plik (npm w sandboxie przestanie działać) |
 
 ## Zmiany z edytora

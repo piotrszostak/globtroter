@@ -289,7 +289,7 @@
     border-radius: 22px;
     background: #fff;
     color: var(--tekst);
-    font: 600 13px Inter, system-ui, sans-serif;
+    font: 600 13px var(--font-tekst);
     cursor: pointer;
   }
 
@@ -354,7 +354,7 @@
     padding: 0 4px;
     border: 0;
     background: transparent;
-    font: 600 14px Inter, system-ui, sans-serif;
+    font: 600 14px var(--font-tekst);
     color: var(--tekst);
   }
 
@@ -476,7 +476,7 @@
     border: 1px solid #d5dcda;
     border-radius: 12px;
     background: #fff;
-    font: 400 15px Inter, system-ui, sans-serif;
+    font: 400 15px var(--font-tekst);
     color: var(--tekst);
   }
 
@@ -510,7 +510,7 @@
     block-size: 52px;
     padding: 0 20px;
     border-radius: 26px;
-    font: 600 15px Inter, system-ui, sans-serif;
+    font: 600 15px var(--font-tekst);
     display: flex;
     align-items: center;
     justify-content: center;
