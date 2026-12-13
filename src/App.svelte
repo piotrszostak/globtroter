@@ -35,8 +35,16 @@
 
   const otwarta = $derived(podroze.find((podroz) => podroz.id === otwartaId));
   const daneOtwartej = $derived.by(() => {
-    const dane = otwarta && opisRegionu(otwarta.regionId)?.dane;
-    return dane ? zastosujPoprawki(dane, poprawki, wlasne) : undefined;
+    if (!otwarta) return undefined;
+    const opis = opisRegionu(otwarta.regionId);
+    // Region bez pliku też przyjmuje własne atrakcje użytkownika.
+    const dane = opis?.dane ?? {
+      id: otwarta.regionId,
+      nazwa: opis?.nazwa ?? otwarta.regionId,
+      sprawdzono: "",
+      atrakcje: [],
+    };
+    return zastosujPoprawki(dane, poprawki, wlasne);
   });
 
   onMount(() => {
@@ -123,7 +131,8 @@
 {/if}
 
 {#if otwarta}
-  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)} onWroc={() => (otwartaId = null)} />
+  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)}
+    onNowaAtrakcja={(atrakcja) => void zapiszWlasnaAtrakcje(atrakcja)} onWroc={() => (otwartaId = null)} />
 {:else}
   <ListaPodrozy {podroze} {poprawki} {wlasne} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}

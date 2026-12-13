@@ -4,6 +4,7 @@ import {
   ZRODLO_NA_MIEJSCU,
   czyZastapiona,
   kluczPoprawki,
+  nowaWlasnaAtrakcja,
   zastosujPoprawki,
   type Poprawka,
   type WlasnaAtrakcja,
@@ -164,5 +165,28 @@ describe("własne poprawki danych atrakcji", () => {
 
   it("klucz poprawki: jedna poprawka na pole atrakcji", () => {
     expect(kluczPoprawki(poprawka({ pole: "ceny", wartosc: [] }))).toBe("dolina/szczeliniec/ceny");
+  });
+
+  it("nowa własna atrakcja: nazwa wymagana, spacje obcięte, id z przedrostkiem", () => {
+    expect(
+      nowaWlasnaAtrakcja(
+        { regionId: "dolina", nazwa: " Zamek Książ ", miejscowosc: " Wałbrzych " },
+        "2027-02-01",
+        () => "abc",
+      ),
+    ).toEqual({
+      id: "wlasna-abc",
+      regionId: "dolina",
+      nazwa: "Zamek Książ",
+      miejscowosc: "Wałbrzych",
+      utworzono: "2027-02-01",
+    });
+    expect(() =>
+      nowaWlasnaAtrakcja(
+        { regionId: "dolina", nazwa: "  ", miejscowosc: "" },
+        "2027-02-01",
+        () => "x",
+      ),
+    ).toThrow("Podaj nazwę atrakcji");
   });
 });

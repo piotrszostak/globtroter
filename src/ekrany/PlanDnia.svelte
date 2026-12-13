@@ -1,12 +1,19 @@
 <script lang="ts">
   import { opisRegionu } from "../dane/regiony";
-  import { dataPolska, etykietaDnia, zakresDat } from "../logika/daty";
+  import { dataLokalna, dataPolska, etykietaDnia, zakresDat } from "../logika/daty";
+  import { nowyIdentyfikator } from "../logika/identyfikator";
   import { ostrzezeniaDlaPunktu, pozaSezonemWDniu } from "../logika/ostrzezenia";
   import { tekstSprawdzenia, wierszeKarty } from "../logika/karta-atrakcji";
   import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
   import type { Podroz, Punkt } from "../logika/podroz";
   import { tekstRokuDanych } from "../logika/rok-danych";
-  import { ZRODLO_NA_MIEJSCU, type PolePoprawki, type Poprawka } from "../logika/poprawki";
+  import {
+    ZRODLO_NA_MIEJSCU,
+    nowaWlasnaAtrakcja,
+    type PolePoprawki,
+    type Poprawka,
+    type WlasnaAtrakcja,
+  } from "../logika/poprawki";
   import type { Atrakcja, Region } from "../logika/region";
   import FormularzPoprawki from "./FormularzPoprawki.svelte";
 
@@ -16,10 +23,11 @@
     dane: Region | undefined;
     onZmiana: (podroz: Podroz) => void;
     onPoprawka: (poprawka: Poprawka) => void;
+    onNowaAtrakcja: (atrakcja: WlasnaAtrakcja) => void;
     onWroc: () => void;
   };
 
-  let { podroz, dane, onZmiana, onPoprawka, onWroc }: Wlasciwosci = $props();
+  let { podroz, dane, onZmiana, onPoprawka, onNowaAtrakcja, onWroc }: Wlasciwosci = $props();
 
   const region = $derived(opisRegionu(podroz.regionId));
   const atrakcje = $derived(dane?.atrakcje ?? []);
@@ -28,7 +36,10 @@
   const dzien = $derived(podroz.dni.find((kandydat) => kandydat.data === wybranaData) ?? podroz.dni[0]);
 
   let formularzOtwarty = $state(false);
+  /** Wartość listy atrakcji oznaczająca „+ Nowa atrakcja regionu”. */
+  const NOWA_ATRAKCJA = "+nowa";
   let nowaAtrakcjaId = $state("");
+  let nowaMiejscowosc = $state("");
   let nowaNazwa = $state("");
   let nowaGodzina = $state("09:00");
   let nowyCzas = $state(60);
@@ -99,16 +110,29 @@
     if (!dzien) return;
     const nazwa = nowaAtrakcja?.nazwa ?? nowaNazwa.trim();
     if (!nazwa) return;
-    const dodany = sprobuj(() =>
-      dodajPunkt(podroz, dzien.data, {
-        nazwa,
+    const data = dzien.data;
+    let utworzona: WlasnaAtrakcja | undefined;
+    const dodany = sprobuj(() => {
+      utworzona =
+        nowaAtrakcjaId === NOWA_ATRAKCJA
+          ? nowaWlasnaAtrakcja(
+              { regionId: podroz.regionId, nazwa, miejscowosc: nowaMiejscowosc },
+              dataLokalna(new Date()),
+              nowyIdentyfikator,
+            )
+          : undefined;
+      const atrakcjaId = utworzona?.id ?? nowaAtrakcja?.id;
+      return dodajPunkt(podroz, data, {
+        nazwa: utworzona?.nazwa ?? nazwa,
         godzina: nowaGodzina,
         czasMinut: nowyCzas,
-        ...(nowaAtrakcja ? { atrakcjaId: nowaAtrakcja.id } : {}),
+        ...(atrakcjaId ? { atrakcjaId } : {}),
         ...(nowaMaBiletGodzinowy && maBilet ? { godzinaBiletu: Number(nowaGodzina.slice(0, 2)) } : {}),
-      }),
-    );
+      });
+    });
     if (!dodany) return;
+    if (utworzona) onNowaAtrakcja(utworzona);
+    nowaMiejscowosc = "";
     formularzOtwarty = false;
     nowaAtrakcjaId = "";
     nowaNazwa = "";
@@ -283,18 +307,27 @@
     {#if formularzOtwarty}
       <form class="formularz" onsubmit={dodaj} aria-labelledby="tytul-dodawania">
         <h2 id="tytul-dodawania">Nowy punkt</h2>
-        {#if atrakcje.length > 0}
+        <label>
+          Atrakcja
+          <select bind:value={nowaAtrakcjaId}>
+            <option value="">Własny punkt</option>
+            {#each atrakcje as atrakcja (atrakcja.id)}
+              <option value={atrakcja.id}>{atrakcja.nazwa}</option>
+            {/each}
+            <option value={NOWA_ATRAKCJA}>+ Nowa atrakcja regionu</option>
+          </select>
+        </label>
+        {#if nowaAtrakcjaId === NOWA_ATRAKCJA}
           <label>
-            Atrakcja
-            <select bind:value={nowaAtrakcjaId}>
-              <option value="">Własny punkt</option>
-              {#each atrakcje as atrakcja (atrakcja.id)}
-                <option value={atrakcja.id}>{atrakcja.nazwa}</option>
-              {/each}
-            </select>
+            Nazwa atrakcji
+            <input bind:value={nowaNazwa} required placeholder="np. Zamek Książ" />
           </label>
-        {/if}
-        {#if !nowaAtrakcja}
+          <label>
+            Miejscowość
+            <input bind:value={nowaMiejscowosc} placeholder="np. Wałbrzych" />
+          </label>
+          <p class="podpowiedz">Godziny, ceny i zasady dopiszesz potem przez „Popraw” w karcie atrakcji.</p>
+        {:else if !nowaAtrakcja}
           <label>
             Nazwa
             <input bind:value={nowaNazwa} required placeholder="np. Obiad w Karłowie" />
@@ -436,6 +469,12 @@
     margin: 0;
     font-size: 14px;
     line-height: 1.45;
+    color: var(--tekst-cichy);
+  }
+
+  .podpowiedz {
+    margin: -6px 0 0;
+    font-size: 13px;
     color: var(--tekst-cichy);
   }
 

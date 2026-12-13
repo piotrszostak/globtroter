@@ -51,6 +51,22 @@ export type WlasnaAtrakcja = {
   utworzono: Data;
 };
 
+/** Własna atrakcja dodana z formularza punktu; resztę danych uzupełnia się przez „Popraw”. */
+export function nowaWlasnaAtrakcja(
+  { regionId, nazwa, miejscowosc }: Pick<WlasnaAtrakcja, "regionId" | "nazwa" | "miejscowosc">,
+  dzis: Data,
+  noweId: () => string,
+): WlasnaAtrakcja {
+  if (nazwa.trim() === "") throw new Error("Podaj nazwę atrakcji");
+  return {
+    id: `wlasna-${noweId()}`,
+    regionId,
+    nazwa: nazwa.trim(),
+    miejscowosc: miejscowosc.trim(),
+    utworzono: dzis,
+  };
+}
+
 export function kluczPoprawki({ regionId, atrakcjaId, pole }: Poprawka): string {
   return `${regionId}/${atrakcjaId}/${pole}`;
 }
