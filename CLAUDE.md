@@ -29,6 +29,7 @@ Pułapki:
 - Oxfmt formatuje tylko pliki z komendy `formatuj`; bez ścieżek przeformatowałby dokumenty i pliki startera.
 - Dane zapisywane do IndexedDB trzymaj w `$state.raw` (albo zapisuj `$state.snapshot`): głębokie proxy z `$state` nie przejdą przez kopiowanie do bazy.
 - Pliki map regionów (`public/mapy/*.pmtiles`) są poza gitem; brak pliku po klonie → odtworzyć komendą z `docs/plany/mapa.md`.
+- Telefon (Brave na Androidzie) przez USB: `adb reverse tcp:4173 tcp:4173` i adres `http://localhost:4173` na telefonie (działa offline i instalacja); komendy adb samodzielnie albo `adb shell "…; …"` – łańcuch z innymi komendami trafia do sandboxa bez USB.
 - Działanie offline i pasek „Odśwież” sprawdzasz tylko na zbudowanej wersji (`npm run build`, potem podgląd `globtroter-wydanie`, port 4173): w `npm run dev` service worker jest wyłączony. Pasek pojawia się dopiero, gdy na serwerze jest inna wersja niż zapisana w przeglądarce.
 - Chipy punktu w planie dnia są kluczowane po `rodzaj` ostrzeżenia: jeden punkt nie może dostać dwóch ostrzeżeń tego samego rodzaju (Svelte rzuci błąd), nowy komunikat = nowy rodzaj.
 - Do sprawdzania ostrzeżeń w podglądzie wczytaj próbną podróż przez „Wczytaj z pliku” (wzór: `src/logika/przyklady/kopia-wersja-1.json`), a po sprawdzeniu ją usuń.

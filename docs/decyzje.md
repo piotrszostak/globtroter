@@ -166,3 +166,12 @@ Otwarte pytania (do użytkownika):
 Założenia (agent):
 - Przed filtrami B3 sprawdzić w B1, czy plik Protomaps ma restauracje, noclegi i parkingi przy przybliżeniu 14; jeśli nie, potrzebny osobny wycinek OSM. (założenie)
 - Miejsce pliku mapy do pobrania (Codeberg albo GitHub Releases) – karta decyzji w B1. (założenie)
+
+## 2026-12-13 · Przeglądarka na telefonie (test na Androidzie)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Przeglądarka docelowa | Brave na Androidzie (Chromium) | Chrome na telefonie wyłączony; Brave ma tę samą obsługę instalacji, offline i pamięci | Włączyć Chrome; Firefox (Focus nie instaluje aplikacji i kasuje dane) |
+
+Założenia (agent):
+- Wyniki testu i uwagi do decyzji: `HANDOVER.md`, „Otwarte sprawy”. (założenie: uwagi z testu idą do decyzji osobnymi kartami)
