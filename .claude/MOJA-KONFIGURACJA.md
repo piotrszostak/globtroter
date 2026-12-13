@@ -32,3 +32,4 @@ Założony ze startera. Dopasowany przez `/nowy-projekt` 2026-12-12. Następny p
 ## Zmiany zasad
 
 - 2026-12-13: w `CLAUDE.md` („Jak ze mną pracować”) linia o frazach startu pracy („dalej”, „działaj”, „ruszaj”, „zaczynaj”…) – po post-mortemie; wersja ogólna w `.claude/do-centrali/start-innymi-slowami.md`
+- 2026-12-13: w `CLAUDE.md` („Jak ze mną pracować”) linia „Bash bez zbędnych zgód” (Write/Edit zamiast heredoca i `sed -i`, bez `cd` i łańcuchów) – po post-mortemie, zamiast listy dozwolonych; wersja ogólna w `.claude/do-centrali/bash-bez-zgod.md`
