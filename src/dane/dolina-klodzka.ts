@@ -2,6 +2,8 @@ import type { Region } from "../logika/region";
 
 // Wszystkie fakty z docs/badania/region-klodzko.md (tylko źródła oficjalne, sprawdzone 2026-12-12).
 const SPRAWDZONO = "2026-12-12";
+// Fakty poprawione po ponownym sprawdzeniu źródeł.
+const SPRAWDZONO_13_12 = "2026-12-13";
 
 const P_BILETY = "https://pngs.gov.pl/informacje-o-biletach";
 const P_GODZ = "https://pngs.gov.pl/godziny-udostepniania-tras-turystycznych";
@@ -22,6 +24,8 @@ const J_INFO = "https://jaskinianiedzwiedzia.pl/dla-zwiedzajacych/wazne-informac
 const J_REZ = "https://jaskinianiedzwiedzia.pl/dla-zwiedzajacych/rezerwacja-indywidualna";
 const J_PRZERWA =
   "https://jaskinianiedzwiedzia.pl/dla-zwiedzajacych/aktualnosci/614-przerwa-regulaminowa-2026-2027";
+const J_SWIETA =
+  "https://jaskinianiedzwiedzia.pl/dla-zwiedzajacych/aktualnosci/652-okres-swiateczny";
 const Z_CEN = "https://kopalniazlota.pl/bilety-i-oferta/cennik-biletow/";
 const Z_INFO = "https://kopalniazlota.pl/informacje-i-pomoc/";
 const Z_DOJAZD = "https://kopalniazlota.pl/informacje-i-pomoc/dojazd/";
@@ -207,9 +211,8 @@ export const dolinaKlodzka: Region = {
         wartosc:
           "Parking górny (sezonowy, płatny): samochód/motocykl 40 zł, auto z osobą z niepełnosprawnością 20 zł, autokar 80 zł. Alternatywa: Polana YMCA (DW387) 5 zł za rozpoczętą godzinę, ok. 4–5 km pieszo",
         zrodlo: P_BILETY,
-        sprawdzono: SPRAWDZONO,
-        uwaga:
-          "Bilet wjazdowy na parking górny trzeba kupić na tę samą godzinę co bilet na trasę (Włóczykij 2026 s. 9). Wjazd na parking górny np. 15.06–31.07: 8:00–18:00, ostatni zjazd 19:30 (godziny udostępniania tras). Polana YMCA: mało miejsc, przyjechać rano; motocykl 15 zł jednorazowo. Obecnie parking górny zamknięty dla aut.",
+        sprawdzono: SPRAWDZONO_13_12,
+        uwaga: `Bilet wjazdowy na parking górny trzeba kupić na tę samą godzinę co bilet na trasę (Włóczykij 2026 s. 9). Wjazd na parking górny np. 15.06–31.07: 8:00–18:00, ostatni zjazd 19:30 (godziny udostępniania tras). Polana YMCA: mało miejsc, przyjechać rano; motocykl 15 zł jednorazowo. Według komunikatu turystycznego (${P_KOM}, 16.11.2026, sprawdzone 13.12.2026) wjazd samochodem na parking górny zamknięty, bez podanej daty końca – sprawdzić przed wyjazdem.`,
       },
       oknoWjazdu: {
         wartosc: {
@@ -257,9 +260,9 @@ export const dolinaKlodzka: Region = {
       zamkniecia: {
         wartosc: [],
         zrodlo: P_KOM,
-        sprawdzono: SPRAWDZONO,
+        sprawdzono: SPRAWDZONO_13_12,
         uwaga:
-          "Dni zamknięcia ścieżki źródło nie podaje. Zamknięte są niektóre szlaki w okolicy (stan na 01.10.2025) – sprawdzić przed wyjazdem.",
+          "Dni zamknięcia ścieżki źródło nie podaje. Według listy zamkniętych szlaków w komunikacie („stan 1 października 2025 r.”, nadal na stronie 13.12.2026) część szlaków w okolicy jest zamknięta – sprawdzić przed wyjazdem.",
       },
       ceny: {
         wartosc: [{ nazwa: "Wstęp", zl: 0 }],
@@ -305,9 +308,9 @@ export const dolinaKlodzka: Region = {
         {
           wartosc: "Część szlaków w okolicy zamknięta",
           zrodlo: P_KOM,
-          sprawdzono: SPRAWDZONO,
+          sprawdzono: SPRAWDZONO_13_12,
           uwaga:
-            "M.in. niebieski Wambierzyce Górne–„Dwa Borowiki”, odcinek czerwonego przy Skalnych Grzybach (obejście rowerówką), zielony Skalne Grzyby–Skalne Wrota. Stan na 01.10.2025.",
+            "M.in. niebieski Wambierzyce Górne–„Dwa Borowiki”, odcinek czerwonego przy Skalnych Grzybach (obejście rowerówką), zielony Skalne Grzyby–Skalne Wrota. Lista z komunikatu „stan 1 października 2025 r.” (nadal na stronie 13.12.2026) – sprawdzić przed wyjazdem.",
         },
       ],
     },
@@ -480,8 +483,8 @@ export const dolinaKlodzka: Region = {
           { rodzaj: "daty", od: "2027-03-01", do: "2027-03-11", powod: "Przerwa regulaminowa" },
         ],
         zrodlo: J_INFO,
-        sprawdzono: SPRAWDZONO,
-        uwaga: `Poniedziałki zamknięte, czwartki otwarte tylko maj–sierpień. Daty przerwy regulaminowej 2026/27 ze strony ${J_PRZERWA} (otwarta: 26–31.12.2026, 02–06.01.2027, 16.01–28.02.2027; dalszych dat nie podano).`,
+        sprawdzono: SPRAWDZONO_13_12,
+        uwaga: `Poniedziałki zamknięte, czwartki otwarte tylko maj–sierpień. Daty przerwy regulaminowej 2026/27 ze strony ${J_PRZERWA} (otwarta: 26–31.12.2026, 02–06.01.2027, 16.01–28.02.2027; dalszych dat nie podano). Komunikat ${J_SWIETA} podaje „otwarta w terminie: 26.12-31.12.2026 oraz 02-06.01.2027”, ale nie mówi, czy także w poniedziałki i czwartki (28.12, 31.12.2026, 4.01.2027); strony tego nie rozstrzygają, więc reguła pn/czw zostaje – zapytać przed wyjazdem (tel. +48 600 580 670).`,
       },
       ceny: {
         wartosc: [
@@ -556,17 +559,31 @@ export const dolinaKlodzka: Region = {
       godziny: {
         wartosc: [
           {
-            od: "01-01",
-            do: "12-31",
+            od: "04-01",
+            do: "09-30",
+            otwarcie: "09:15",
+            zamkniecie: "17:30",
+            ostatnieWejscie: "17:30",
+          },
+          {
+            od: "10-01",
+            do: "10-31",
+            otwarcie: "09:15",
+            zamkniecie: "16:45",
+            ostatnieWejscie: "16:45",
+          },
+          {
+            od: "11-01",
+            do: "03-31",
             otwarcie: "09:15",
             zamkniecie: "16:00",
             ostatnieWejscie: "16:00",
           },
         ],
         zrodlo: Z_INFO,
-        sprawdzono: SPRAWDZONO,
+        sprawdzono: SPRAWDZONO_13_12,
         uwaga:
-          "Strona niespójna: podstrona informacji podaje lato 1.04–30.09 9:15–17:30, październik 9:15–16:45, zima 9:15–16:00 (godzina zamknięcia = ostatnie wejście), a baner na https://kopalniazlota.pl/ „codziennie 9:00–16:00”. Wpisano ostrożnie: od 9:15 do 16:00 cały rok.",
+          "Godziny trasy Kopalni Złota z tabeli sezonów (lato 1.04–30.09, jesień 1–31.10, zima 1.11–31.03); podana godzina to ostatnie wejście, godziny wyjścia strona nie podaje. Baner na https://kopalniazlota.pl/ i na podstronach („codziennie 9:00–16:00”, „Dziś otwarte”) zgadza się z sezonem zimowym poza godziną otwarcia (9:00 – tyle podaje tabela dla Muzeum Górnictwa); nagłówek tabeli pisze „Lato (kwiecień-październik)”, ale październik ma osobny sezon. Osada i Sztolnia Ochrowa mają krótsze godziny (lato do 17:00, październik do 16:30).",
       },
       zamkniecia: {
         wartosc: [
