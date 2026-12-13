@@ -1,0 +1,177 @@
+# Stare miejsca w stylach sprzed narzędzia narzedzia/style-zmienne.js: bramka commitu ich nie blokuje.
+# Jedna linia na miejsce: plik: właściwość: wartość (kolejność i numery linii nie mają znaczenia).
+# Nowe style biorą kolory, odstępy i zaokrąglenia ze zmiennych w :root. Poprawione miejsce można stąd usunąć.
+src/App.svelte: inset-block-start: calc(8px + env(safe-area-inset-top))
+src/App.svelte: inset-inline: 8px
+src/App.svelte: gap: 8px
+src/App.svelte: padding: 10px 12px
+src/App.svelte: border-radius: 12px
+src/App.svelte: background: #fde2df
+src/App.svelte: color: #7a1d12
+src/ekrany/FormularzPoprawki.svelte: gap: 14px
+src/ekrany/FormularzPoprawki.svelte: padding: 16px
+src/ekrany/FormularzPoprawki.svelte: border-radius: 20px
+src/ekrany/FormularzPoprawki.svelte: background: #fff
+src/ekrany/FormularzPoprawki.svelte: box-shadow: 0 1px 4px rgb(31 59 74 / 14%)
+src/ekrany/FormularzPoprawki.svelte: scroll-margin-block-start: 16px
+src/ekrany/FormularzPoprawki.svelte: margin: -10px 0 0
+src/ekrany/FormularzPoprawki.svelte: gap: 6px
+src/ekrany/FormularzPoprawki.svelte: padding: 0 12px
+src/ekrany/FormularzPoprawki.svelte: border: 1px solid #d5dcda
+src/ekrany/FormularzPoprawki.svelte: border-radius: 12px
+src/ekrany/FormularzPoprawki.svelte: background: #fff
+src/ekrany/FormularzPoprawki.svelte: padding: 10px 12px
+src/ekrany/FormularzPoprawki.svelte: gap: 8px
+src/ekrany/FormularzPoprawki.svelte: margin: 4px 0 -4px
+src/ekrany/FormularzPoprawki.svelte: gap: 10px
+src/ekrany/FormularzPoprawki.svelte: padding: 12px
+src/ekrany/FormularzPoprawki.svelte: border-radius: 14px
+src/ekrany/FormularzPoprawki.svelte: background: #f7f5ef
+src/ekrany/FormularzPoprawki.svelte: padding: 0 4px
+src/ekrany/FormularzPoprawki.svelte: color: #7a1d12
+src/ekrany/FormularzPoprawki.svelte: border-radius: 12px
+src/ekrany/FormularzPoprawki.svelte: background: #f1eee6
+src/ekrany/FormularzPoprawki.svelte: padding: 0 4px
+src/ekrany/FormularzPoprawki.svelte: padding: 12px
+src/ekrany/FormularzPoprawki.svelte: border: 1px solid #ece8de
+src/ekrany/FormularzPoprawki.svelte: border-radius: 14px
+src/ekrany/FormularzPoprawki.svelte: gap: 4px
+src/ekrany/FormularzPoprawki.svelte: padding: 0 4px
+src/ekrany/FormularzPoprawki.svelte: gap: 10px
+src/ekrany/FormularzPoprawki.svelte: margin: 4px 0 0
+src/ekrany/FormularzPoprawki.svelte: padding: 10px 12px
+src/ekrany/FormularzPoprawki.svelte: border-radius: 14px
+src/ekrany/FormularzPoprawki.svelte: background: #fde2df
+src/ekrany/FormularzPoprawki.svelte: color: #7a1d12
+src/ekrany/FormularzPoprawki.svelte: gap: 10px
+src/ekrany/FormularzPoprawki.svelte: padding: 0 20px
+src/ekrany/FormularzPoprawki.svelte: border-radius: 26px
+src/ekrany/FormularzPoprawki.svelte: color: #fff
+src/ekrany/ListaPodrozy.svelte: padding: 44px 20px 0
+src/ekrany/ListaPodrozy.svelte: color: #fff
+src/ekrany/ListaPodrozy.svelte: margin: 6px 0 0
+src/ekrany/ListaPodrozy.svelte: padding: 24px 16px 96px
+src/ekrany/ListaPodrozy.svelte: margin: 8px 0 0
+src/ekrany/ListaPodrozy.svelte: gap: 12px
+src/ekrany/ListaPodrozy.svelte: gap: 4px
+src/ekrany/ListaPodrozy.svelte: padding: 14px 16px
+src/ekrany/ListaPodrozy.svelte: border-radius: 20px
+src/ekrany/ListaPodrozy.svelte: background: #fff
+src/ekrany/ListaPodrozy.svelte: box-shadow: 0 1px 4px rgb(31 59 74 / 14%)
+src/ekrany/ListaPodrozy.svelte: margin-block-start: 4px
+src/ekrany/ListaPodrozy.svelte: padding: 3px 8px
+src/ekrany/ListaPodrozy.svelte: border-radius: 10px
+src/ekrany/ListaPodrozy.svelte: background: #e1efe9
+src/ekrany/ListaPodrozy.svelte: color: #22574f
+src/ekrany/ListaPodrozy.svelte: margin-block-start: 28px
+src/ekrany/ListaPodrozy.svelte: gap: 10px
+src/ekrany/ListaPodrozy.svelte: gap: 10px
+src/ekrany/ListaPodrozy.svelte: padding-block: 8px
+src/ekrany/ListaPodrozy.svelte: color: #9b2c1f
+src/ekrany/ListaPodrozy.svelte: gap: 14px
+src/ekrany/ListaPodrozy.svelte: gap: 6px
+src/ekrany/ListaPodrozy.svelte: padding: 0 12px
+src/ekrany/ListaPodrozy.svelte: border: 1px solid #d5dcda
+src/ekrany/ListaPodrozy.svelte: border-radius: 12px
+src/ekrany/ListaPodrozy.svelte: background: #fff
+src/ekrany/ListaPodrozy.svelte: gap: 12px
+src/ekrany/ListaPodrozy.svelte: color: #9b2c1f
+src/ekrany/ListaPodrozy.svelte: gap: 10px
+src/ekrany/ListaPodrozy.svelte: padding: 12px 16px calc(16px + env(safe-area-inset-bottom))
+src/ekrany/ListaPodrozy.svelte: padding: 0 20px
+src/ekrany/ListaPodrozy.svelte: border-radius: 26px
+src/ekrany/ListaPodrozy.svelte: gap: 10px
+src/ekrany/ListaPodrozy.svelte: color: #fff
+src/ekrany/PasekCofnij.svelte: gap: 12px
+src/ekrany/PasekCofnij.svelte: padding-block: 4px
+src/ekrany/PasekCofnij.svelte: padding-inline: 16px 4px
+src/ekrany/PasekCofnij.svelte: border-radius: 26px
+src/ekrany/PasekCofnij.svelte: color: #fff
+src/ekrany/PasekCofnij.svelte: box-shadow: 0 4px 16px rgb(22 38 47 / 0.18)
+src/ekrany/PasekCofnij.svelte: padding-inline: 18px
+src/ekrany/PasekCofnij.svelte: border-radius: 22px
+src/ekrany/PasekNowejWersji.svelte: gap: 12px
+src/ekrany/PasekNowejWersji.svelte: padding-block: 4px
+src/ekrany/PasekNowejWersji.svelte: padding-inline: 16px 4px
+src/ekrany/PasekNowejWersji.svelte: border-radius: 26px
+src/ekrany/PasekNowejWersji.svelte: box-shadow: 0 4px 16px rgb(22 38 47 / 0.18)
+src/ekrany/PasekNowejWersji.svelte: padding-inline: 18px
+src/ekrany/PasekNowejWersji.svelte: border-radius: 22px
+src/ekrany/PasekNowejWersji.svelte: color: #fff
+src/ekrany/PlanDnia.svelte: padding: 16px
+src/ekrany/PlanDnia.svelte: border-radius: 22px
+src/ekrany/PlanDnia.svelte: background: rgb(255 255 255 / 90%)
+src/ekrany/PlanDnia.svelte: padding: 22px 16px 96px
+src/ekrany/PlanDnia.svelte: gap: 14px
+src/ekrany/PlanDnia.svelte: margin: -10px 0 0
+src/ekrany/PlanDnia.svelte: gap: 8px
+src/ekrany/PlanDnia.svelte: padding-block-end: 2px
+src/ekrany/PlanDnia.svelte: padding: 0 14px
+src/ekrany/PlanDnia.svelte: border: 1px solid #d5dcda
+src/ekrany/PlanDnia.svelte: border-radius: 22px
+src/ekrany/PlanDnia.svelte: background: #fff
+src/ekrany/PlanDnia.svelte: color: #fff
+src/ekrany/PlanDnia.svelte: margin: -6px 0 0
+src/ekrany/PlanDnia.svelte: padding: 10px 12px
+src/ekrany/PlanDnia.svelte: border-radius: 14px
+src/ekrany/PlanDnia.svelte: background: #fde2df
+src/ekrany/PlanDnia.svelte: color: #7a1d12
+src/ekrany/PlanDnia.svelte: padding: 10px 12px
+src/ekrany/PlanDnia.svelte: border-radius: 14px
+src/ekrany/PlanDnia.svelte: background: #eaf1ee
+src/ekrany/PlanDnia.svelte: column-gap: 10px
+src/ekrany/PlanDnia.svelte: padding-block: 6px
+src/ekrany/PlanDnia.svelte: inset-inline-start: calc(96px + 10px + 5px)
+src/ekrany/PlanDnia.svelte: background: #d5dcda
+src/ekrany/PlanDnia.svelte: inset-block-start: 24px
+src/ekrany/PlanDnia.svelte: padding: 0 4px
+src/ekrany/PlanDnia.svelte: margin-block-start: 16px
+src/ekrany/PlanDnia.svelte: border-radius: 6px
+src/ekrany/PlanDnia.svelte: padding: 10px 44px 10px 12px
+src/ekrany/PlanDnia.svelte: border-radius: 16px
+src/ekrany/PlanDnia.svelte: background: #fff
+src/ekrany/PlanDnia.svelte: box-shadow: 0 1px 3px rgb(31 59 74 / 12%)
+src/ekrany/PlanDnia.svelte: gap: 8px
+src/ekrany/PlanDnia.svelte: margin: 10px -32px 0 0
+src/ekrany/PlanDnia.svelte: margin-inline-end: 32px
+src/ekrany/PlanDnia.svelte: gap: 0 8px
+src/ekrany/PlanDnia.svelte: padding: 8px 0
+src/ekrany/PlanDnia.svelte: border-block-start: 1px solid #ece8de
+src/ekrany/PlanDnia.svelte: margin-block: -4px
+src/ekrany/PlanDnia.svelte: border: 1px solid #c9d3d0
+src/ekrany/PlanDnia.svelte: background: #fff
+src/ekrany/PlanDnia.svelte: color: #fff
+src/ekrany/PlanDnia.svelte: margin: 4px 0 0
+src/ekrany/PlanDnia.svelte: color: #7a4b00
+src/ekrany/PlanDnia.svelte: gap: 6px
+src/ekrany/PlanDnia.svelte: border-color: #c9d3d0
+src/ekrany/PlanDnia.svelte: margin-block-start: 6px
+src/ekrany/PlanDnia.svelte: padding: 0 14px
+src/ekrany/PlanDnia.svelte: border-radius: 18px
+src/ekrany/PlanDnia.svelte: padding-block-start: 8px
+src/ekrany/PlanDnia.svelte: border-block-start: 1px solid #ece8de
+src/ekrany/PlanDnia.svelte: margin: 6px 0 0
+src/ekrany/PlanDnia.svelte: gap: 6px
+src/ekrany/PlanDnia.svelte: padding: 3px 8px
+src/ekrany/PlanDnia.svelte: border-radius: 10px
+src/ekrany/PlanDnia.svelte: background: #eaf1ee
+src/ekrany/PlanDnia.svelte: background: #fce9c4
+src/ekrany/PlanDnia.svelte: color: #5c3d00
+src/ekrany/PlanDnia.svelte: gap: 14px
+src/ekrany/PlanDnia.svelte: padding: 16px
+src/ekrany/PlanDnia.svelte: border-radius: 20px
+src/ekrany/PlanDnia.svelte: background: #fff
+src/ekrany/PlanDnia.svelte: box-shadow: 0 1px 4px rgb(31 59 74 / 14%)
+src/ekrany/PlanDnia.svelte: gap: 6px
+src/ekrany/PlanDnia.svelte: gap: 10px
+src/ekrany/PlanDnia.svelte: padding: 0 12px
+src/ekrany/PlanDnia.svelte: border: 1px solid #d5dcda
+src/ekrany/PlanDnia.svelte: border-radius: 12px
+src/ekrany/PlanDnia.svelte: background: #fff
+src/ekrany/PlanDnia.svelte: gap: 12px
+src/ekrany/PlanDnia.svelte: gap: 10px
+src/ekrany/PlanDnia.svelte: padding: 12px 16px calc(16px + env(safe-area-inset-bottom))
+src/ekrany/PlanDnia.svelte: padding: 0 20px
+src/ekrany/PlanDnia.svelte: border-radius: 26px
+src/ekrany/PlanDnia.svelte: gap: 10px
+src/ekrany/PlanDnia.svelte: color: #fff
