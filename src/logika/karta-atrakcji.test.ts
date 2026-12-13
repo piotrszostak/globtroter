@@ -105,6 +105,28 @@ describe("rozwinięta karta atrakcji", () => {
     expect(wiersz(wierszeKarty(wspolna, "2027-07-10"), "Godziny")?.uwagi).toEqual(["Wspólna."]);
   });
 
+  it("wiersz wie, które pole poprawia, i oznacza własną poprawkę", () => {
+    const wiersze = wierszeKarty(
+      atrakcja({ parking: fakt("P2", { poprawka: "d/t/parking" }) }),
+      "2027-07-10",
+    );
+    expect(wiersze.map(({ etykieta, pole }) => [etykieta, pole])).toEqual([
+      ["Godziny", "godziny"],
+      ["Bilety", "ceny"],
+      ["Wejście", "wejscie"],
+      ["Dojazd", "parking"],
+      ["Zasady", "zasady"],
+    ]);
+    expect(wiersz(wiersze, "Dojazd")?.poprawka).toBe("d/t/parking");
+    expect(wiersz(wiersze, "Bilety")?.poprawka).toBeUndefined();
+  });
+
+  it("bez zasad wiersz zostaje, żeby dało się je dopisać", () => {
+    expect(wiersz(wierszeKarty(atrakcja({ zasady: [] }), "2027-07-10"), "Zasady")?.tekst).toBe(
+      "Nie podano",
+    );
+  });
+
   it("data sprawdzenia: najstarsza z faktów", () => {
     const starsza = atrakcja({ limit: fakt("400", { sprawdzono: "2025-10-01" }) });
     expect(tekstSprawdzenia(starsza)).toBe("Dane sprawdzone 01.10.2025");

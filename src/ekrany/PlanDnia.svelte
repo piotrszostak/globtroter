@@ -1,22 +1,25 @@
 <script lang="ts">
   import { opisRegionu } from "../dane/regiony";
-  import { etykietaDnia, zakresDat } from "../logika/daty";
+  import { dataPolska, etykietaDnia, zakresDat } from "../logika/daty";
   import { ostrzezeniaDlaPunktu, pozaSezonemWDniu } from "../logika/ostrzezenia";
   import { tekstSprawdzenia, wierszeKarty } from "../logika/karta-atrakcji";
   import { dodajPunkt, usunPunkt, zmienGodzinePunktu } from "../logika/plan";
   import type { Podroz, Punkt } from "../logika/podroz";
   import { tekstRokuDanych } from "../logika/rok-danych";
+  import { ZRODLO_NA_MIEJSCU, type PolePoprawki, type Poprawka } from "../logika/poprawki";
   import type { Atrakcja, Region } from "../logika/region";
+  import FormularzPoprawki from "./FormularzPoprawki.svelte";
 
   type Wlasciwosci = {
     podroz: Podroz;
     /** Dane regionu z poprawkami i własnymi atrakcjami użytkownika. */
     dane: Region | undefined;
     onZmiana: (podroz: Podroz) => void;
+    onPoprawka: (poprawka: Poprawka) => void;
     onWroc: () => void;
   };
 
-  let { podroz, dane, onZmiana, onWroc }: Wlasciwosci = $props();
+  let { podroz, dane, onZmiana, onPoprawka, onWroc }: Wlasciwosci = $props();
 
   const region = $derived(opisRegionu(podroz.regionId));
   const atrakcje = $derived(dane?.atrakcje ?? []);
@@ -33,6 +36,23 @@
   let blad = $state<string | null>(null);
   let rozwinietyPunktId = $state<string | null>(null);
   let otwarteSzczegoly = $state<string | null>(null);
+  let poprawiane = $state<{ atrakcjaId: string; pole: Exclude<PolePoprawki, "godziny"> } | null>(
+    null,
+  );
+  const poprawianaAtrakcja = $derived(
+    poprawiane && atrakcje.find((atrakcja) => atrakcja.id === poprawiane?.atrakcjaId),
+  );
+
+  function popraw(atrakcjaId: string, pole: PolePoprawki) {
+    if (pole === "godziny") return;
+    formularzOtwarty = false;
+    poprawiane = { atrakcjaId, pole };
+  }
+
+  function zapiszPoprawke(poprawka: Poprawka) {
+    onPoprawka(poprawka);
+    poprawiane = null;
+  }
 
   function przelaczKarte(punktId: string) {
     rozwinietyPunktId = rozwinietyPunktId === punktId ? null : punktId;
@@ -47,10 +67,7 @@
     }
   }
 
-  function dataPolska(data: string): string {
-    const [rok, miesiac, dzien] = data.split("-");
-    return `${dzien}.${miesiac}.${rok}`;
-  }
+
 
   /** Zmiana planu, która może zostać odrzucona (np. czas 0 min): komunikat zamiast awarii ekranu. */
   function sprobuj(zmiana: () => Podroz): boolean {
@@ -226,12 +243,22 @@
                           {#each wiersz.uwagi as uwaga (uwaga)}
                             <p>{uwaga}</p>
                           {/each}
+                          {#if wiersz.poprawka}
+                            <p class="twoja">Twoja poprawka</p>
+                          {/if}
                           {#each wiersz.zrodla as zrodlo (zrodlo.adres)}
                             <p class="zrodlo">
-                              <a href={zrodlo.adres} target="_blank" rel="noopener noreferrer">{nazwaZrodla(zrodlo.adres)}</a>
-                              · sprawdzono {dataPolska(zrodlo.sprawdzono)}
+                              {#if zrodlo.adres === ZRODLO_NA_MIEJSCU}
+                                Sprawdzone na miejscu
+                              {:else}
+                                <a href={zrodlo.adres} target="_blank" rel="noopener noreferrer">{nazwaZrodla(zrodlo.adres)}</a>
+                              {/if}
+                              · {dataPolska(zrodlo.sprawdzono)}
                             </p>
                           {/each}
+                          {#if wiersz.pole !== "godziny"}
+                            <button type="button" class="popraw" onclick={() => popraw(atrakcja.id, wiersz.pole)}>Popraw</button>
+                          {/if}
                         </div>
                       {/if}
                     </div>
@@ -246,6 +273,16 @@
           </li>
         {/each}
       </ol>
+    {/if}
+
+    {#if poprawiane && poprawianaAtrakcja}
+      <FormularzPoprawki
+        atrakcja={poprawianaAtrakcja}
+        regionId={podroz.regionId}
+        pole={poprawiane.pole}
+        onZapisz={zapiszPoprawke}
+        onAnuluj={() => (poprawiane = null)}
+      />
     {/if}
 
     {#if formularzOtwarty}
@@ -292,7 +329,7 @@
     {/if}
   </section>
 
-  {#if !formularzOtwarty}
+  {#if !formularzOtwarty && !poprawiane}
     <div class="akcja">
       <button type="button" class="przycisk-glowny szeroki" onclick={() => (formularzOtwarty = true)}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B84B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
@@ -562,6 +599,23 @@
 
   .szczegol p {
     margin: 4px 0 0;
+  }
+
+  .twoja {
+    font-weight: 600;
+    color: var(--granat);
+  }
+
+  .popraw {
+    min-block-size: 36px;
+    margin-block-start: 6px;
+    padding: 0 14px;
+    border: 1px solid var(--granat);
+    border-radius: 18px;
+    background: transparent;
+    color: var(--granat);
+    font: 600 13px var(--font-tekst);
+    cursor: pointer;
   }
 
   .zrodlo a {

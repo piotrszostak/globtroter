@@ -1,6 +1,12 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { wczytajPodroze, wczytajPoprawki, wczytajWlasne, zapiszPodroz } from "./baza/baza-podrozy";
+  import {
+    wczytajPodroze,
+    wczytajPoprawki,
+    wczytajWlasne,
+    zapiszPodroz,
+    zapiszPoprawke,
+  } from "./baza/baza-podrozy";
   import { opisRegionu } from "./dane/regiony";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
   import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
@@ -8,7 +14,12 @@
   import { kolejkaZapisu } from "./logika/kolejka-zapisu";
   import { obserwujNowaWersje } from "./logika/nowa-wersja";
   import type { Podroz } from "./logika/podroz";
-  import { zastosujPoprawki, type Poprawka, type WlasnaAtrakcja } from "./logika/poprawki";
+  import {
+    kluczPoprawki,
+    zastosujPoprawki,
+    type Poprawka,
+    type WlasnaAtrakcja,
+  } from "./logika/poprawki";
   import { registerSW } from "virtual:pwa-register";
 
   let podroze = $state.raw<Podroz[]>([]);
@@ -61,6 +72,19 @@
     }
   }
 
+  const zapiszPoprawkePoKolei = kolejkaZapisu(zapiszPoprawke);
+
+  async function zapiszPoprawkeDanych(poprawka: Poprawka) {
+    const klucz = kluczPoprawki(poprawka);
+    poprawki = [...poprawki.filter((znana) => kluczPoprawki(znana) !== klucz), poprawka];
+    try {
+      await zapiszPoprawkePoKolei(poprawka);
+      bladZapisu = null;
+    } catch (blad) {
+      bladZapisu = `Nie udało się zapisać poprawki: ${String(blad)}`;
+    }
+  }
+
   function utworz(podroz: Podroz) {
     otwartaId = podroz.id;
     void zapisz(podroz);
@@ -83,7 +107,7 @@
 {/if}
 
 {#if otwarta}
-  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onWroc={() => (otwartaId = null)} />
+  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)} onWroc={() => (otwartaId = null)} />
 {:else}
   <ListaPodrozy {podroze} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}

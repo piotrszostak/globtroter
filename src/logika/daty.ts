@@ -26,3 +26,16 @@ export function zakresDat(od: Data, doDnia: Data): string {
   }
   return `${FORMAT_ZAKRESU.format(poczatek)} – ${FORMAT_ZAKRESU.format(koniec)}`;
 }
+
+/** Dzisiejsza data według zegara telefonu (data sprawdzenia poprawki). */
+export function dataLokalna(chwila: Date): Data {
+  const miesiac = String(chwila.getMonth() + 1).padStart(2, "0");
+  const dzien = String(chwila.getDate()).padStart(2, "0");
+  return `${chwila.getFullYear()}-${miesiac}-${dzien}`;
+}
+
+/** "2026-12-05" → "05.12.2026" */
+export function dataPolska(data: Data): string {
+  const [rok, miesiac, dzien] = data.split("-");
+  return `${dzien}.${miesiac}.${rok}`;
+}
