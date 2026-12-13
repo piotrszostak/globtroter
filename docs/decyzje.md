@@ -175,3 +175,10 @@ Założenia (agent):
 
 Założenia (agent):
 - Wyniki testu i uwagi do decyzji: `HANDOVER.md`, „Otwarte sprawy”. (założenie: uwagi z testu idą do decyzji osobnymi kartami)
+
+## 2026-12-13 · Publikacja na GitHubie
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Licencja kodu | MIT (`LICENSE`, pole `license` w `package.json`) | Wybór użytkownika; prosta, zgodna z bibliotekami projektu | – |
+| Wizytówka | Krótki `README.md` po angielsku; reszta dokumentacji zostaje po polsku | Prośba użytkownika | – |
