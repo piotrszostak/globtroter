@@ -182,3 +182,10 @@ Założenia (agent):
 |---|---|---|---|
 | Licencja kodu | MIT (`LICENSE`, pole `license` w `package.json`) | Wybór użytkownika; prosta, zgodna z bibliotekami projektu | – |
 | Wizytówka | Krótki `README.md` po angielsku; reszta dokumentacji zostaje po polsku | Prośba użytkownika | – |
+
+## 2026-12-13 · Aktualizacja z centrali 8b3ba66 → 7ce0c3c
+
+- Wybór: naniesione zmiana nazwy „starter” → „centrala” (mapa, `.gitignore`, skille, wersja w `.claude/centrala-wersja`, propozycje w `.claude/do-centrali/`), nowe zasady w `CLAUDE.md` (sam `HANDOVER.md` po commicie, nowy element wzoruje się na najbliższym podobnym, `/przekazanie` w trakcie długiego zadania) i sprawdzanie stylów w bramce. Część plików naniósł wcześniej edytor centrali.
+- Poprawka projektu: `narzedzia/package.json` z `"type": "commonjs"`, bo narzędzie stylów używa `require`, a `package.json` projektu ma `"type": "module"` – bez niej bramka blokowałaby każdy commit ze stylami. Plik narzędzia zostaje jak we wzorze. Wybór użytkownika.
+- Odrzucone: bramka bez sprawdzania stylów.
+- Pominięte: nic.
