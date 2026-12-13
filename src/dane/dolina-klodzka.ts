@@ -73,6 +73,13 @@ export const dolinaKlodzka: Region = {
       id: "szczeliniec-wielki",
       nazwa: "Szczeliniec Wielki",
       miejscowosc: "Karłów",
+      polozenie: {
+        wartosc: { lat: 50.483856, lon: 16.342091 },
+        zrodlo: "https://www.openstreetmap.org/way/715039536",
+        sprawdzono: "2026-12-13",
+        uwaga:
+          "Środek rezerwatu Szczeliniec Wielki na szczycie; kasa w OSM ma oznaczenie, że jest narysowana z dużym przesunięciem, więc jej nie wzięto.",
+      },
       godziny: {
         wartosc: [
           { od: "06-01", do: "06-14", otwarcie: "09:00", zamkniecie: "19:00" },
@@ -160,6 +167,12 @@ export const dolinaKlodzka: Region = {
       id: "bledne-skaly",
       nazwa: "Błędne Skały",
       miejscowosc: "Kudowa-Zdrój",
+      polozenie: {
+        wartosc: { lat: 50.480267, lon: 16.287143 },
+        zrodlo: "https://www.openstreetmap.org/node/4303378232",
+        sprawdzono: "2026-12-13",
+        uwaga: "Kasa parku narodowego przy parkingu górnym, początek trasy.",
+      },
       godziny: {
         wartosc: [
           { od: "06-15", do: "07-31", otwarcie: "08:00", zamkniecie: "20:00" },
@@ -250,6 +263,12 @@ export const dolinaKlodzka: Region = {
       id: "skalne-grzyby",
       nazwa: "Skalne Grzyby",
       miejscowosc: "Batorów",
+      polozenie: {
+        wartosc: { lat: 50.462832, lon: 16.42116 },
+        zrodlo: "https://www.openstreetmap.org/way/1332714108",
+        sprawdzono: "2026-12-13",
+        uwaga: "Środek obiektu Skalne Grzyby; wstęp wolny, bez kasy i osobnego wejścia w OSM.",
+      },
       godziny: {
         wartosc: null,
         zrodlo: P_ZARZ9,
@@ -318,6 +337,12 @@ export const dolinaKlodzka: Region = {
       id: "kaplica-czaszek",
       nazwa: "Kaplica Czaszek",
       miejscowosc: "Kudowa-Zdrój (Czermna)",
+      polozenie: {
+        wartosc: { lat: 50.451534, lon: 16.24194 },
+        zrodlo: "https://www.openstreetmap.org/way/292939943",
+        sprawdzono: "2026-12-13",
+        uwaga: "Budynek kaplicy; osobnego wejścia ani kasy w OSM nie ma.",
+      },
       godziny: {
         wartosc: [{ od: "01-01", do: "12-31", otwarcie: "09:30", zamkniecie: "17:00" }],
         zrodlo: K,
@@ -376,6 +401,12 @@ export const dolinaKlodzka: Region = {
       id: "twierdza-klodzko",
       nazwa: "Twierdza Kłodzko",
       miejscowosc: "Kłodzko",
+      polozenie: {
+        wartosc: { lat: 50.440155, lon: 16.652527 },
+        zrodlo: "https://www.openstreetmap.org/node/6747192153",
+        sprawdzono: "2026-12-13",
+        uwaga: "Kasa biletowa twierdzy.",
+      },
       godziny: {
         wartosc: [
           {
@@ -457,6 +488,12 @@ export const dolinaKlodzka: Region = {
       id: "jaskinia-niedzwiedzia",
       nazwa: "Jaskinia Niedźwiedzia",
       miejscowosc: "Kletno",
+      polozenie: {
+        wartosc: { lat: 50.234582, lon: 16.842732 },
+        zrodlo: "https://www.openstreetmap.org/node/6718154148",
+        sprawdzono: "2026-12-13",
+        uwaga: "Kasa przy wejściu do jaskini.",
+      },
       godziny: {
         wartosc: [
           {
@@ -556,6 +593,12 @@ export const dolinaKlodzka: Region = {
       id: "kopalnia-zlota",
       nazwa: "Kopalnia Złota",
       miejscowosc: "Złoty Stok",
+      polozenie: {
+        wartosc: { lat: 50.440198, lon: 16.874754 },
+        zrodlo: "https://www.openstreetmap.org/way/715673159",
+        sprawdzono: "2026-12-13",
+        uwaga: "Budynek kasy kopalni.",
+      },
       godziny: {
         wartosc: [
           {

@@ -15,6 +15,15 @@
   --odstep-s: 8px;
   --odstep-m: 12px;
   --odstep-przycisku: 14px;
+  --odstep-l: 16px;
+  --odstep-xl: 20px;
+  --bialy: #fff;
+  --ramka-chipa: #e2e6e4;
+  --promien-okragly: 22px;
+  --promien-przycisku-duzego: 26px;
+  /* Z makiety „Mapa dnia”: cień przycisków i pinezek nad mapą, cień panelu. */
+  --cien-nad-mapa: 0 2px 6px rgb(22 38 47 / 20%);
+  --cien-panelu: 0 -4px 20px rgb(22 38 47 / 15%);
   --font-tekst: "Inter Variable", system-ui, sans-serif;
   --font-tytul: "Fraunces Variable", Georgia, serif;
   font-family: var(--font-tekst);

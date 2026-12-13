@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { opisRegionu } from "../dane/regiony";
   import { dataLokalna, dataPolska, etykietaDnia, zakresDat } from "../logika/daty";
   import { nowyIdentyfikator } from "../logika/identyfikator";
@@ -30,14 +31,29 @@
     onNowaAtrakcja: (atrakcja: WlasnaAtrakcja) => void;
     onUsunPoprawke: (klucz: string) => void;
     onWroc: () => void;
+    /** Otwiera mapę wybranego dnia. */
+    onMapa: (data: string) => void;
+    /** Dzień wybrany przy otwarciu (np. po powrocie z mapy). */
+    dzienStartowy?: string | null;
   };
 
-  let { podroz, dane, zastapione, onZmiana, onPoprawka, onNowaAtrakcja, onUsunPoprawke, onWroc }: Wlasciwosci = $props();
+  let {
+    podroz,
+    dane,
+    zastapione,
+    onZmiana,
+    onPoprawka,
+    onNowaAtrakcja,
+    onUsunPoprawke,
+    onWroc,
+    onMapa,
+    dzienStartowy = null,
+  }: Wlasciwosci = $props();
 
   const region = $derived(opisRegionu(podroz.regionId));
   const atrakcje = $derived(dane?.atrakcje ?? []);
 
-  let wybranaData = $state<string | null>(null);
+  let wybranaData = $state<string | null>(untrack(() => dzienStartowy));
   const dzien = $derived(podroz.dni.find((kandydat) => kandydat.data === wybranaData) ?? podroz.dni[0]);
 
   let formularzOtwarty = $state(false);
@@ -181,7 +197,7 @@
     <h1 id="tytul-podrozy">{podroz.nazwa}</h1>
 
     {#if region?.mapaBajty}
-      <WierszMapy regionId={region.id} bajty={region.mapaBajty} />
+      <WierszMapy regionId={region.id} bajty={region.mapaBajty} onMapa={() => dzien && onMapa(dzien.data)} />
     {/if}
 
     <div class="dni" role="group" aria-label="Dni podróży">

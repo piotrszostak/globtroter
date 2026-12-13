@@ -206,4 +206,9 @@ Założenia (agent):
 
 - Mapa zapisywana w prywatnej pamięci strony (OPFS), nie w IndexedDB: jeden duży plik, który MapLibre czyta przez `FileSource` z pmtiles; zapis trafia do pliku dopiero po całym pobraniu. (założenie)
 - Aplikacja budowana z adresami względnymi (`base: "./"`), żeby ta sama paczka działała pod `localhost:4173` i na GitHub Pages. (założenie)
+| Styl mapy (B2) | `@protomaps/basemaps` 5.7.2 (kod BSD-3, wygląd CC0) z kolorami makiety „Mapa dnia” | Gotowy styl do schematu pliku mapy, bez dziur w drogach i napisach. Wybór użytkownika | Własny styl |
+
+- Ekran mapy (B2): pinezki ponumerowane jak lista planu dnia, dymek z godziną i „Otwórz w innej aplikacji” (adres `geo:`), „Moja pozycja” i „Północ u góry” z kontrolek MapLibre, panel z przystankami i przyciskiem „Plan”; bez wyszukiwarki, filtrów, km i „Start nawigacji” z makiety (B3 i etap D). (założenie)
+- Położenia atrakcji z obiektów OSM (kasa albo wejście, gdy są w OSM; inaczej środek obiektu). Szczeliniec: środek rezerwatu, bo kasa w OSM ma uwagę o złym położeniu. (założenie)
+- Fonty napisów i ikony mapy w paczce aplikacji (`public/mapa-zasoby/`, źródło w `ZRODLA.md`), w pamięci offline. (założenie)
 - Plik mapy nie trafia do gita gałęzi `main`; leży w wydaniu na gałęzi `gh-pages`, które przygotowuje agent, a wypycha użytkownik. (założenie)

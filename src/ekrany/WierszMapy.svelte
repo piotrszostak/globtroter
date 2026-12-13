@@ -2,8 +2,8 @@
   import { katalogMapWPrzegladarce, mapaRegionu, pobierzMapeRegionu } from "../baza/mapy-regionow";
   import { opisPostepu, procentPostepu, rozmiarPliku } from "../logika/postep-pobierania";
 
-  type Wlasciwosci = { regionId: string; bajty: number };
-  let { regionId, bajty }: Wlasciwosci = $props();
+  type Wlasciwosci = { regionId: string; bajty: number; onMapa: () => void };
+  let { regionId, bajty, onMapa }: Wlasciwosci = $props();
 
   type Stan =
     | { rodzaj: "sprawdzanie" }
@@ -48,8 +48,11 @@
 {#if stan.rodzaj !== "sprawdzanie"}
   <section class="mapa" aria-label="Mapa regionu offline">
     {#if stan.rodzaj === "pobrana"}
-      <p class="tytul">Mapa regionu w telefonie</p>
-      <p class="opis">{rozmiarPliku(stan.rozmiar)} · działa bez internetu</p>
+      <div class="tekst">
+        <p class="tytul">Mapa regionu w telefonie</p>
+        <p class="opis">{rozmiarPliku(stan.rozmiar)} · działa bez internetu</p>
+      </div>
+      <button type="button" class="pobierz" onclick={onMapa}>Mapa dnia</button>
     {:else if stan.rodzaj === "pobieranie"}
       <p class="tytul">Pobieram mapę regionu…</p>
       <progress max="100" value={procentPostepu(stan.pobrane, stan.razem) ?? null}></progress>

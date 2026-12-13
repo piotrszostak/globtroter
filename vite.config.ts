@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   // Adresy względne: ta sama paczka działa pod localhost:4173/ i pod piotrszostak.github.io/globtroter/.
   base: "./",
+  // Wątek roboczy MapLibre jest modułem ES (new Worker(…, { type: "module" })).
+  worker: { format: "es" },
   plugins: [
     svelte(),
     VitePWA({
@@ -31,7 +33,8 @@ export default defineConfig({
       workbox: {
         // Pliki mapy regionów nie wchodzą do paczki aplikacji (pobierane osobno, docs/plany/mapa.md).
         // Fonty tylko z alfabetem łacińskim (z polskimi znakami); inne alfabety aplikacja nie wyświetla.
-        globPatterns: ["**/*.{js,css,html}", "**/*latin*.woff2"],
+        // Fonty napisów i ikony mapy (mapa-zasoby/) też offline; sam plik mapy pobiera przycisk w planie.
+        globPatterns: ["**/*.{js,css,html}", "**/*latin*.woff2", "mapa-zasoby/**/*.{pbf,png,json}"],
       },
     }),
   ],

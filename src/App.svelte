@@ -10,6 +10,7 @@
     zapiszWlasna,
   } from "./baza/baza-podrozy";
   import { opisRegionu } from "./dane/regiony";
+  import EkranMapy from "./ekrany/EkranMapy.svelte";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
   import PasekCofnij from "./ekrany/PasekCofnij.svelte";
   import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
@@ -36,7 +37,12 @@
 
   const nowaWersja = obserwujNowaWersje(registerSW, (widoczny) => (jestNowaWersja = widoczny));
 
+  /** Dzień, którego mapa jest otwarta; ostatni zostaje, żeby plan wrócił na ten sam dzień. */
+  let dataMapy = $state<string | null>(null);
+  let ostatniaDataMapy = $state<string | null>(null);
+
   const otwarta = $derived(podroze.find((podroz) => podroz.id === otwartaId));
+  const dzienMapy = $derived(otwarta?.dni.find((dzien) => dzien.data === dataMapy));
   const daneOtwartej = $derived.by(() => {
     if (!otwarta) return undefined;
     const opis = opisRegionu(otwarta.regionId);
@@ -169,10 +175,15 @@
   </div>
 {/if}
 
-{#if otwarta}
-  <PlanDnia podroz={otwarta} dane={daneOtwartej?.zPoprawkami} zastapione={zastapioneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)}
+{#if otwarta && dzienMapy}
+  <EkranMapy regionId={otwarta.regionId} dzien={dzienMapy} dane={daneOtwartej?.zPoprawkami} onWroc={() => (dataMapy = null)} />
+{:else if otwarta}
+  <PlanDnia podroz={otwarta} dzienStartowy={ostatniaDataMapy} onMapa={(data) => (dataMapy = ostatniaDataMapy = data)} dane={daneOtwartej?.zPoprawkami} zastapione={zastapioneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)}
     onNowaAtrakcja={(atrakcja) => void zapiszWlasnaAtrakcje(atrakcja)}
-    onUsunPoprawke={(klucz) => void usunPoprawkeDanych(klucz)} onWroc={() => (otwartaId = null)} />
+    onUsunPoprawke={(klucz) => void usunPoprawkeDanych(klucz)} onWroc={() => {
+      otwartaId = null;
+      ostatniaDataMapy = null;
+    }} />
 {:else}
   <ListaPodrozy {podroze} {poprawki} {wlasne} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}

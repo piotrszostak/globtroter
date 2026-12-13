@@ -18,6 +18,7 @@ function faktyAtrakcji(atrakcja: Atrakcja): [string, Fakt<unknown>][] {
     ["parking", atrakcja.parking],
     ...atrakcja.zasady.map((zasada, i): [string, Fakt<unknown>] => [`zasady[${i}]`, zasada]),
   ];
+  if (atrakcja.polozenie) fakty.push(["polozenie", atrakcja.polozenie]);
   if (atrakcja.oknoWjazdu) fakty.push(["oknoWjazdu", atrakcja.oknoWjazdu]);
   if (atrakcja.pozaSezonem) fakty.push(["pozaSezonem", atrakcja.pozaSezonem]);
   if (atrakcja.otwarcieSezonu) fakty.push(["otwarcieSezonu", atrakcja.otwarcieSezonu]);
@@ -58,6 +59,24 @@ describe("dane regionu Dolina Kłodzka", () => {
         expect(fakt.uwaga?.trim()).toBeTruthy();
       },
     );
+
+    it("położenie pochodzi z obiektu OpenStreetMap w obszarze mapy regionu", () => {
+      const polozenie = a.polozenie;
+      expect(polozenie).toBeDefined();
+      if (!polozenie) return;
+      expect(polozenie.zrodlo).toMatch(
+        /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/,
+      );
+      expect(polozenie.sprawdzono).toMatch(FORMAT_DATY);
+      if (polozenie.wartosc === null) {
+        expect(polozenie.uwaga?.trim()).toBeTruthy();
+        return;
+      }
+      expect(polozenie.wartosc.lat).toBeGreaterThanOrEqual(50.15);
+      expect(polozenie.wartosc.lat).toBeLessThanOrEqual(50.62);
+      expect(polozenie.wartosc.lon).toBeGreaterThanOrEqual(16.15);
+      expect(polozenie.wartosc.lon).toBeLessThanOrEqual(17.0);
+    });
 
     it("godziny i dni roku mają poprawny format", () => {
       for (const okno of a.godziny.wartosc ?? []) {

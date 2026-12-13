@@ -52,10 +52,15 @@ export type PozaSezonem = {
   dojazdZamkniety: boolean;
 };
 
+/** Punkt na mapie w stopniach WGS84 (jak w OpenStreetMap). */
+export type Wspolrzedne = { lat: number; lon: number };
+
 export type Atrakcja = {
   id: string;
   nazwa: string;
   miejscowosc: string;
+  /** Pinezka na mapie; `zrodlo` to obiekt OSM (np. https://www.openstreetmap.org/node/123). */
+  polozenie?: Fakt<Wspolrzedne>;
   godziny: Fakt<OknoOtwarcia[]>;
   zamkniecia: Fakt<Zamkniecie[]>;
   ceny: Fakt<Cena[]>;
