@@ -28,3 +28,7 @@ Założony ze startera. Dopasowany przez `/nowy-projekt` 2026-12-12. Następny p
 
 - 2026-12-12: aktualizacja ze startera 5c21ab9 → 05c79ba, naniesione proste zmiany: 1
 - 2026-12-12: aktualizacja ze startera 05c79ba → 8b3ba66: w `CLAUDE.md` nowa sekcja „Źródła i licencje”, kraj pochodzenia na karcie biblioteki
+
+## Zmiany zasad
+
+- 2026-12-13: w `CLAUDE.md` („Jak ze mną pracować”) linia o frazach startu pracy („dalej”, „działaj”, „ruszaj”, „zaczynaj”…) – po post-mortemie; wersja ogólna w `.claude/do-centrali/start-innymi-slowami.md`
