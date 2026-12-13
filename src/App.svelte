@@ -5,11 +5,13 @@
     wczytajPoprawki,
     wczytajWlasne,
     zapiszPodroz,
+    usunPoprawke,
     zapiszPoprawke,
     zapiszWlasna,
   } from "./baza/baza-podrozy";
   import { opisRegionu } from "./dane/regiony";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
+  import PasekCofnij from "./ekrany/PasekCofnij.svelte";
   import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
   import PlanDnia from "./ekrany/PlanDnia.svelte";
   import type { ZawartoscKopii } from "./logika/kopia-podrozy";
@@ -17,6 +19,7 @@
   import { obserwujNowaWersje } from "./logika/nowa-wersja";
   import type { Podroz } from "./logika/podroz";
   import {
+    czyZastapiona,
     kluczPoprawki,
     zastosujPoprawki,
     type Poprawka,
@@ -44,7 +47,11 @@
       sprawdzono: "",
       atrakcje: [],
     };
-    return zastosujPoprawki(dane, poprawki, wlasne);
+    return { bezPoprawek: zastosujPoprawki(dane, [], wlasne), zPoprawkami: zastosujPoprawki(dane, poprawki, wlasne) };
+  });
+  const zastapioneOtwartej = $derived.by(() => {
+    const bezPoprawek = daneOtwartej?.bezPoprawek;
+    return bezPoprawek ? poprawki.filter((poprawka) => czyZastapiona(bezPoprawek, poprawka)) : [];
   });
 
   onMount(() => {
@@ -82,16 +89,45 @@
     }
   }
 
-  const zapiszPoprawkePoKolei = kolejkaZapisu(zapiszPoprawke);
+  // Zapis i usunięcie w jednej kolejce, żeby szybkie „Cofnij” nie wyprzedziło usunięcia.
+  const zmienPoprawkePoKolei = kolejkaZapisu(
+    (zmiana: { poprawka: Poprawka } | { usunKlucz: string }) =>
+      "poprawka" in zmiana ? zapiszPoprawke(zmiana.poprawka) : usunPoprawke(zmiana.usunKlucz),
+  );
 
   async function zapiszPoprawkeDanych(poprawka: Poprawka) {
     const klucz = kluczPoprawki(poprawka);
     poprawki = [...poprawki.filter((znana) => kluczPoprawki(znana) !== klucz), poprawka];
     try {
-      await zapiszPoprawkePoKolei(poprawka);
+      await zmienPoprawkePoKolei({ poprawka });
       bladZapisu = null;
     } catch (blad) {
       bladZapisu = `Nie udało się zapisać poprawki: ${String(blad)}`;
+    }
+  }
+
+  let cofniecie = $state<{ tekst: string; cofnij: () => void } | null>(null);
+  let zegarCofniecia: ReturnType<typeof setTimeout> | undefined;
+
+  function pokazCofniecie(tekst: string, cofnij: () => void) {
+    clearTimeout(zegarCofniecia);
+    cofniecie = { tekst, cofnij };
+    zegarCofniecia = setTimeout(() => (cofniecie = null), 6000);
+  }
+
+  async function usunPoprawkeDanych(klucz: string) {
+    const usunieta = poprawki.find((znana) => kluczPoprawki(znana) === klucz);
+    if (!usunieta) return;
+    poprawki = poprawki.filter((znana) => znana !== usunieta);
+    pokazCofniecie("Usunięto poprawkę", () => {
+      cofniecie = null;
+      void zapiszPoprawkeDanych(usunieta);
+    });
+    try {
+      await zmienPoprawkePoKolei({ usunKlucz: klucz });
+      bladZapisu = null;
+    } catch (blad) {
+      bladZapisu = `Nie udało się usunąć poprawki: ${String(blad)}`;
     }
   }
 
@@ -119,10 +155,13 @@
   }
 </script>
 
-{#if bladZapisu || jestNowaWersja}
+{#if bladZapisu || jestNowaWersja || cofniecie}
   <div class="komunikaty">
     {#if bladZapisu}
       <p class="blad" role="alert">{bladZapisu}</p>
+    {/if}
+    {#if cofniecie}
+      <PasekCofnij tekst={cofniecie.tekst} onCofnij={cofniecie.cofnij} />
     {/if}
     {#if jestNowaWersja}
       <PasekNowejWersji onOdswiez={() => void nowaWersja.odswiez()} />
@@ -131,8 +170,9 @@
 {/if}
 
 {#if otwarta}
-  <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)}
-    onNowaAtrakcja={(atrakcja) => void zapiszWlasnaAtrakcje(atrakcja)} onWroc={() => (otwartaId = null)} />
+  <PlanDnia podroz={otwarta} dane={daneOtwartej?.zPoprawkami} zastapione={zastapioneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)}
+    onNowaAtrakcja={(atrakcja) => void zapiszWlasnaAtrakcje(atrakcja)}
+    onUsunPoprawke={(klucz) => void usunPoprawkeDanych(klucz)} onWroc={() => (otwartaId = null)} />
 {:else}
   <ListaPodrozy {podroze} {poprawki} {wlasne} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}

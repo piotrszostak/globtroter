@@ -9,6 +9,7 @@
   import { tekstRokuDanych } from "../logika/rok-danych";
   import {
     ZRODLO_NA_MIEJSCU,
+    kluczPoprawki,
     nowaWlasnaAtrakcja,
     type PolePoprawki,
     type Poprawka,
@@ -21,13 +22,16 @@
     podroz: Podroz;
     /** Dane regionu z poprawkami i własnymi atrakcjami użytkownika. */
     dane: Region | undefined;
+    /** Własne poprawki, które przestały obowiązywać, bo plik ma nowsze dane. */
+    zastapione: Poprawka[];
     onZmiana: (podroz: Podroz) => void;
     onPoprawka: (poprawka: Poprawka) => void;
     onNowaAtrakcja: (atrakcja: WlasnaAtrakcja) => void;
+    onUsunPoprawke: (klucz: string) => void;
     onWroc: () => void;
   };
 
-  let { podroz, dane, onZmiana, onPoprawka, onNowaAtrakcja, onWroc }: Wlasciwosci = $props();
+  let { podroz, dane, zastapione, onZmiana, onPoprawka, onNowaAtrakcja, onUsunPoprawke, onWroc }: Wlasciwosci = $props();
 
   const region = $derived(opisRegionu(podroz.regionId));
   const atrakcje = $derived(dane?.atrakcje ?? []);
@@ -277,7 +281,21 @@
                               · {dataPolska(zrodlo.sprawdzono)}
                             </p>
                           {/each}
-                          <button type="button" class="popraw" onclick={() => popraw(atrakcja.id, wiersz.pole)}>Popraw</button>
+                          {#each zastapione.filter((stara) => stara.atrakcjaId === atrakcja.id && stara.pole === wiersz.pole) as stara (kluczPoprawki(stara))}
+                            <p class="zastapiona">
+                              Twoja poprawka z {dataPolska(stara.sprawdzono)} jest zastąpiona nowszymi danymi z pliku.
+                            </p>
+                            <button type="button" class="popraw" onclick={() => onUsunPoprawke(kluczPoprawki(stara))}>Usuń starą poprawkę</button>
+                          {/each}
+                          <div class="akcje-wiersza">
+                            <button type="button" class="popraw" onclick={() => popraw(atrakcja.id, wiersz.pole)}>Popraw</button>
+                            {#if wiersz.poprawka}
+                              {@const klucz = wiersz.poprawka}
+                              <button type="button" class="popraw drugorzedny" onclick={() => onUsunPoprawke(klucz)}>
+                                {atrakcja.wlasna ? "Usuń poprawkę" : "Wróć do danych z pliku"}
+                              </button>
+                            {/if}
+                          </div>
                         </div>
                       {/if}
                     </div>
@@ -633,6 +651,21 @@
 
   .szczegol p {
     margin: 4px 0 0;
+  }
+
+  .zastapiona {
+    color: #7a4b00;
+  }
+
+  .akcje-wiersza {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .drugorzedny {
+    border-color: #c9d3d0;
+    color: var(--tekst-cichy);
   }
 
   .twoja {
