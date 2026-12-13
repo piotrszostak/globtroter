@@ -36,6 +36,7 @@ Pułapki:
 - Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
 - Baza IndexedDB tylko dokłada magazyny: nowa zmiana = `WERSJA_BAZY` + 1 i gałąź `oldVersion < N` w `src/baza/baza-podrozy.ts`; nigdy nie przebudowuj starych magazynów.
 - Formularz, który bierze wartości startowe przez `untrack` (np. `FormularzPoprawki`), owijaj w `{#key}` po tym, co edytuje – inaczej zachowa pola poprzedniej atrakcji.
+- Bramka sprawdza style narzędziem `narzedzia/style-zmienne.js` (CommonJS); `narzedzia/package.json` z `"type": "commonjs"` zostaje, bo bez niego przy `"type": "module"` projektu narzędzie się nie uruchomi i bramka zablokuje każdy commit ze stylami.
 - Bramka odrzuca commit, gdy w `src` zostały zmiany spoza niego (także nowe pliki): przy kilku naprawach naraz odłóż pozostałe `git stash push -u -- <pliki>` (wcześniej cofnij `git add -N` przez `git reset -- <pliki>`), commituj po jednej i przywróć `git stash pop`.
 
 # Jak ze mną pracować
