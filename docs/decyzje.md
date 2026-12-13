@@ -143,3 +143,24 @@ Założenia (agent):
 - „Wróć do danych z pliku” usuwa poprawkę, z paskiem „Cofnij”. (założenie)
 - Własnej atrakcji użytej w podróży nie da się usunąć. (założenie)
 - Okno wjazdu i data otwarcia sezonu tylko z pliku regionu. (założenie)
+
+## 2026-12-13 · Nowy plan rozwoju (przegląd planu)
+
+Nowy powód do zmiany kolejności z wpisu „Plan rozwoju”: plan dnia nie liczy czasu dojazdu między punktami, a w regionie jest tylko 7 atrakcji (za mało dla „Odkrywaj”).
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Kolejność | A Android → B1 plik mapy pobierany osobno → B2 pinezki i „Moja pozycja” → B3 filtry i „wskaż na mapie” → test mapy na telefonie → D trasy → przypomnienia .ics → pogoda → przegląd danych przed wyjazdem → F Hel i Kampinos → Odkrywaj → E notatka, GPX, PDF → G pociągi → H wersja natywna | Czas dojazdu daje prawdziwe ostrzeżenia o biletach; .ics i pogoda małe i przydatne od razu; Odkrywaj ma sens przy większej liczbie atrakcji | Pogoda i Odkrywaj przed trasami (poprzednia kolejność) |
+| Mapa | Trzy plastry z osobnym commitem; przed „ok” poprawiony `docs/plany/mapa.md` | Mniejsze kroki łatwiej sprawdzić i cofnąć | Jeden duży plaster |
+| „Prowadź do” | „Moja pozycja” i „Otwórz w innej aplikacji” w plastrze B2 | Decyzja z MVP nie miała etapu; nawigacja już na pierwszy wyjazd | Po trasach |
+| Test na telefonie | Także po mapie (pamięć, płynność, pobranie 24 MB, miejsce w Chrome) | Podgląd nie pokazuje tych ryzyk | Tylko etap A |
+| Dane przed wyjazdem | Stały krok tydzień przed wyjazdem: oficjalne strony, poprawki danych | Dane sprawdzone w 2026, wyjazd w 2027; otwarcie sezonu PNGS nieogłoszone | Bez przeglądu |
+| Hel i Kampinos | Zmiana kształtu godzin dotyka poprawek i własnych atrakcji użytkownika → karta decyzji i test wczytania kopii w wersji 2; przy tym decyzja o usuwaniu własnej atrakcji | Zasada: format danych użytkownika tylko kartą | – |
+
+Otwarte pytania (do użytkownika):
+- Dokąd i kiedy pierwszy wyjazd – może przesunąć F albo wzmocnić atrakcje całoroczne.
+- Auto czy pociąg – przy aucie pociągi (G) zaczynają się od przycisku do portalu przewoźnika online, offline później.
+
+Założenia (agent):
+- Przed filtrami B3 sprawdzić w B1, czy plik Protomaps ma restauracje, noclegi i parkingi przy przybliżeniu 14; jeśli nie, potrzebny osobny wycinek OSM. (założenie)
+- Miejsce pliku mapy do pobrania (Codeberg albo GitHub Releases) – karta decyzji w B1. (założenie)
