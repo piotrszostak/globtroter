@@ -2,19 +2,29 @@
   import { REGIONY, opisRegionu } from "../dane/regiony";
   import { zakresDat } from "../logika/daty";
   import { nowyIdentyfikator } from "../logika/identyfikator";
-  import { kopiaZPodrozy, nazwaPlikuKopii, odczytajKopie, opisWczytania } from "../logika/kopia-podrozy";
+  import {
+    kopiaZPodrozy,
+    nazwaPlikuKopii,
+    odczytajKopie,
+    opisWczytania,
+    type ZawartoscKopii,
+  } from "../logika/kopia-podrozy";
   import { liczbaZRzeczownikiem } from "../logika/odmiana";
   import { utworzPodroz } from "../logika/plan";
   import type { Podroz } from "../logika/podroz";
+  import type { Poprawka, WlasnaAtrakcja } from "../logika/poprawki";
 
   type Wlasciwosci = {
     podroze: Podroz[];
+    /** Poprawki danych i własne atrakcje: trafiają do tej samej kopii w pliku. */
+    poprawki: Poprawka[];
+    wlasne: WlasnaAtrakcja[];
     onOtworz: (id: string) => void;
     onUtworz: (podroz: Podroz) => void;
-    onWczytaj: (podroze: Podroz[]) => void;
+    onWczytaj: (wczytane: ZawartoscKopii) => void;
   };
 
-  let { podroze, onOtworz, onUtworz, onWczytaj }: Wlasciwosci = $props();
+  let { podroze, poprawki, wlasne, onOtworz, onUtworz, onWczytaj }: Wlasciwosci = $props();
 
   const DNI = { jeden: "dzień", kilka: "dni", wiele: "dni" };
   const PUNKTY = { jeden: "punkt", kilka: "punkty", wiele: "punktów" };
@@ -40,7 +50,7 @@
 
   function zapiszKopie() {
     const teraz = new Date();
-    const plik = new Blob([JSON.stringify(kopiaZPodrozy(podroze, teraz), null, 2)], {
+    const plik = new Blob([JSON.stringify(kopiaZPodrozy({ podroze, poprawki, wlasne }, teraz), null, 2)], {
       type: "application/json",
     });
     const adres = URL.createObjectURL(plik);
@@ -68,16 +78,24 @@
     }
     const wynik = odczytajKopie(
       tekst,
-      podroze.map(({ id }) => id),
+      { idPodrozy: podroze.map(({ id }) => id), poprawki, idWlasnych: wlasne.map(({ id }) => id) },
       nowyIdentyfikator,
     );
     if ("blad" in wynik) {
       komunikatKopii = { tekst: wynik.blad, blad: true };
       return;
     }
-    onWczytaj(wynik.podroze);
+    onWczytaj({ podroze: wynik.podroze, poprawki: wynik.poprawki, wlasne: wynik.wlasne });
     komunikatKopii = {
-      tekst: opisWczytania({ dodane: wynik.podroze.length, uszkodzone: wynik.uszkodzone }),
+      tekst: opisWczytania({
+        dodane: wynik.podroze.length,
+        uszkodzone: wynik.uszkodzone,
+        poprawki: wynik.poprawki.length,
+        wlasne: wynik.wlasne.length,
+        uszkodzoneDane: wynik.uszkodzoneDane,
+        pominietePoprawki: wynik.pominietePoprawki,
+        pominieteWlasne: wynik.pominieteWlasne,
+      }),
       blad: false,
     };
   }
@@ -170,7 +188,7 @@
       <section class="kopia" aria-labelledby="tytul-kopii">
         <h2 id="tytul-kopii" class="tytul-kopii">Kopia w pliku</h2>
         <div class="przyciski-kopii">
-          {#if podroze.length > 0}
+          {#if podroze.length + poprawki.length + wlasne.length > 0}
             <button type="button" class="przycisk-drugi" onclick={zapiszKopie}>Zapisz kopię do pliku</button>
           {/if}
           <button type="button" class="przycisk-drugi" onclick={() => wyborPliku?.click()}>Wczytaj z pliku</button>

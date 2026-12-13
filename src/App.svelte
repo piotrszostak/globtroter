@@ -6,11 +6,13 @@
     wczytajWlasne,
     zapiszPodroz,
     zapiszPoprawke,
+    zapiszWlasna,
   } from "./baza/baza-podrozy";
   import { opisRegionu } from "./dane/regiony";
   import ListaPodrozy from "./ekrany/ListaPodrozy.svelte";
   import PasekNowejWersji from "./ekrany/PasekNowejWersji.svelte";
   import PlanDnia from "./ekrany/PlanDnia.svelte";
+  import type { ZawartoscKopii } from "./logika/kopia-podrozy";
   import { kolejkaZapisu } from "./logika/kolejka-zapisu";
   import { obserwujNowaWersje } from "./logika/nowa-wersja";
   import type { Podroz } from "./logika/podroz";
@@ -85,13 +87,27 @@
     }
   }
 
+  const zapiszWlasnaPoKolei = kolejkaZapisu(zapiszWlasna);
+
+  async function zapiszWlasnaAtrakcje(atrakcja: WlasnaAtrakcja) {
+    wlasne = [...wlasne.filter((znana) => znana.id !== atrakcja.id), atrakcja];
+    try {
+      await zapiszWlasnaPoKolei(atrakcja);
+      bladZapisu = null;
+    } catch (blad) {
+      bladZapisu = `Nie udało się zapisać atrakcji: ${String(blad)}`;
+    }
+  }
+
   function utworz(podroz: Podroz) {
     otwartaId = podroz.id;
     void zapisz(podroz);
   }
 
-  function dodajWczytane(wczytane: Podroz[]) {
-    for (const podroz of wczytane) void zapisz(podroz);
+  function dodajWczytane(wczytane: ZawartoscKopii) {
+    for (const podroz of wczytane.podroze) void zapisz(podroz);
+    for (const poprawka of wczytane.poprawki) void zapiszPoprawkeDanych(poprawka);
+    for (const atrakcja of wczytane.wlasne) void zapiszWlasnaAtrakcje(atrakcja);
   }
 </script>
 
@@ -109,7 +125,7 @@
 {#if otwarta}
   <PlanDnia podroz={otwarta} dane={daneOtwartej} onZmiana={zapisz} onPoprawka={(poprawka) => void zapiszPoprawkeDanych(poprawka)} onWroc={() => (otwartaId = null)} />
 {:else}
-  <ListaPodrozy {podroze} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
+  <ListaPodrozy {podroze} {poprawki} {wlasne} onOtworz={(id) => (otwartaId = id)} onUtworz={utworz} onWczytaj={dodajWczytane} />
 {/if}
 
 <style>

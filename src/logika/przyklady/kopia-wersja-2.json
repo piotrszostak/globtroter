@@ -1,0 +1,65 @@
+{
+  "rodzaj": "globtroter-kopia",
+  "wersjaKopii": 2,
+  "utworzono": "2027-03-02T08:00:00.000Z",
+  "podroze": [
+    {
+      "wersjaFormatu": 1,
+      "podroz": {
+        "id": "przyklad-dolina-klodzka",
+        "nazwa": "Dolina Kłodzka",
+        "regionId": "dolina-klodzka",
+        "dni": [
+          {
+            "data": "2027-06-13",
+            "punkty": [
+              {
+                "id": "p1",
+                "atrakcjaId": "szczeliniec-wielki",
+                "nazwa": "Szczeliniec Wielki",
+                "godzina": "09:00",
+                "czasMinut": 120,
+                "godzinaBiletu": 9
+              },
+              {
+                "id": "p2",
+                "atrakcjaId": "wlasna-pijalnia",
+                "nazwa": "Pijalnia wód",
+                "godzina": "15:00",
+                "czasMinut": 30
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "poprawki": [
+    {
+      "wersjaFormatu": 1,
+      "poprawka": {
+        "regionId": "dolina-klodzka",
+        "atrakcjaId": "szczeliniec-wielki",
+        "pole": "ceny",
+        "wartosc": [
+          { "nazwa": "Normalny", "zl": 18 },
+          { "nazwa": "Ulgowy", "zl": 9 }
+        ],
+        "zrodlo": "na-miejscu",
+        "sprawdzono": "2027-03-01"
+      }
+    }
+  ],
+  "atrakcjeWlasne": [
+    {
+      "wersjaFormatu": 1,
+      "atrakcja": {
+        "id": "wlasna-pijalnia",
+        "regionId": "dolina-klodzka",
+        "nazwa": "Pijalnia wód",
+        "miejscowosc": "Polanica-Zdrój",
+        "utworzono": "2027-02-01"
+      }
+    }
+  ]
+}
