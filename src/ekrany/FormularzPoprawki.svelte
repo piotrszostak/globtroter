@@ -2,9 +2,13 @@
   import { onMount, untrack } from "svelte";
   import { dataLokalna } from "../logika/daty";
   import {
+    NOWE_ZAMKNIECIE,
     cenyZFormularza,
+    godzinyDoFormularza,
+    godzinyZFormularza,
     tekstyZFormularza,
     zrodloZFormularza,
+    type GodzinyFormularza,
     type RodzajZrodla,
     type WierszCeny,
   } from "../logika/formularz-poprawki";
@@ -14,14 +18,25 @@
   type Wlasciwosci = {
     atrakcja: Atrakcja;
     regionId: string;
-    pole: Exclude<PolePoprawki, "godziny">;
+    pole: PolePoprawki;
     onZapisz: (poprawka: Poprawka) => void;
     onAnuluj: () => void;
   };
 
   let { atrakcja, regionId, pole, onZapisz, onAnuluj }: Wlasciwosci = $props();
 
-  const TYTULY: Record<Wlasciwosci["pole"], string> = {
+  const DNI_TYGODNIA = [
+    ["1", "Poniedziałek"],
+    ["2", "Wtorek"],
+    ["3", "Środa"],
+    ["4", "Czwartek"],
+    ["5", "Piątek"],
+    ["6", "Sobota"],
+    ["7", "Niedziela"],
+  ] as const;
+
+  const TYTULY: Record<PolePoprawki, string> = {
+    godziny: "Godziny",
     ceny: "Bilety",
     wejscie: "Wejście",
     parking: "Dojazd",
@@ -39,6 +54,13 @@
   let parking = $state(poczatek.parking.wartosc ?? "");
   let zasady = $state<string[]>(
     poczatek.zasady.map((zasada) => zasada.wartosc).filter((zasada) => zasada !== null),
+  );
+  let godziny = $state<GodzinyFormularza>(
+    godzinyDoFormularza({
+      okna: poczatek.godziny.wartosc ?? [],
+      zamkniecia: poczatek.zamkniecia.wartosc ?? [],
+      pozaSezonem: poczatek.pozaSezonem?.wartosc ?? null,
+    }),
   );
   let rodzajZrodla = $state<RodzajZrodla>("na-miejscu");
   let link = $state("");
@@ -58,6 +80,8 @@
       sprawdzono: dataLokalna(new Date()),
     };
     switch (pole) {
+      case "godziny":
+        return { ...wspolne, pole, wartosc: godzinyZFormularza(godziny) };
       case "ceny":
         return { ...wspolne, pole, wartosc: cenyZFormularza(ceny) };
       case "wejscie":
@@ -91,7 +115,123 @@
   <h2 id="tytul-poprawki">Popraw: {TYTULY[pole]}</h2>
   <p class="podtytul">{atrakcja.nazwa}</p>
 
-  {#if pole === "ceny"}
+  {#if pole === "godziny"}
+    <h3>Okresy otwarcia</h3>
+    {#each godziny.okna as okno, numer (numer)}
+      <div class="grupa">
+        <div class="pola">
+          <label>
+            Od (dzień.miesiąc)
+            <input bind:value={okno.od} inputmode="decimal" placeholder="15.06" />
+          </label>
+          <label>
+            Do
+            <input bind:value={okno.do} inputmode="decimal" placeholder="31.07" />
+          </label>
+        </div>
+        <div class="pola">
+          <label>
+            Otwarcie
+            <input type="time" bind:value={okno.otwarcie} />
+          </label>
+          <label>
+            Zamknięcie
+            <input type="time" bind:value={okno.zamkniecie} />
+          </label>
+        </div>
+        <label>
+          Ostatnie wejście (jeśli podane)
+          <input type="time" bind:value={okno.ostatnieWejscie} />
+        </label>
+        <button type="button" class="usun-grupe" onclick={() => godziny.okna.splice(numer, 1)}>Usuń okres</button>
+      </div>
+    {/each}
+    <button
+      type="button"
+      class="dodaj-wiersz"
+      onclick={() => godziny.okna.push({ od: "", do: "", otwarcie: "09:00", zamkniecie: "17:00", ostatnieWejscie: "" })}
+    >+ Dodaj okres</button>
+
+    <h3>Dni zamknięcia</h3>
+    {#each godziny.zamkniecia as zamkniecie, numer (numer)}
+      <div class="grupa">
+        <label>
+          Rodzaj
+          <select bind:value={zamkniecie.rodzaj}>
+            <option value="dzien-tygodnia">Co tydzień</option>
+            <option value="daty">Zakres dat</option>
+            <option value="dzien-roku">Co roku w dniu</option>
+          </select>
+        </label>
+        {#if zamkniecie.rodzaj === "dzien-tygodnia"}
+          <label>
+            Dzień
+            <select bind:value={zamkniecie.dzienTygodnia}>
+              {#each DNI_TYGODNIA as [wartosc, nazwa] (wartosc)}
+                <option value={wartosc}>{nazwa}</option>
+              {/each}
+            </select>
+          </label>
+          <div class="pola">
+            <label>
+              W okresie od (opcjonalnie)
+              <input bind:value={zamkniecie.od} inputmode="decimal" placeholder="1.11" />
+            </label>
+            <label>
+              do
+              <input bind:value={zamkniecie.do} inputmode="decimal" placeholder="31.03" />
+            </label>
+          </div>
+        {:else if zamkniecie.rodzaj === "daty"}
+          <div class="pola">
+            <label>
+              Od
+              <input type="date" bind:value={zamkniecie.od} />
+            </label>
+            <label>
+              Do
+              <input type="date" bind:value={zamkniecie.do} />
+            </label>
+          </div>
+        {:else}
+          <label>
+            Dzień (dzień.miesiąc)
+            <input bind:value={zamkniecie.dzienRoku} inputmode="decimal" placeholder="24.12" />
+          </label>
+        {/if}
+        {#if zamkniecie.rodzaj !== "dzien-tygodnia"}
+          <label>
+            Powód (opcjonalnie)
+            <input bind:value={zamkniecie.powod} placeholder="np. Wigilia" />
+          </label>
+        {/if}
+        <button type="button" class="usun-grupe" onclick={() => godziny.zamkniecia.splice(numer, 1)}>Usuń dzień zamknięcia</button>
+      </div>
+    {/each}
+    <button type="button" class="dodaj-wiersz" onclick={() => godziny.zamkniecia.push({ ...NOWE_ZAMKNIECIE })}>+ Dodaj dzień zamknięcia</button>
+
+    <h3>Poza sezonem</h3>
+    <label class="pole-wyboru">
+      <input type="checkbox" bind:checked={godziny.pozaSezonem.wlaczony} />
+      Okres bez obsługi i biletów
+    </label>
+    {#if godziny.pozaSezonem.wlaczony}
+      <div class="pola">
+        <label>
+          Od
+          <input bind:value={godziny.pozaSezonem.od} inputmode="decimal" placeholder="12.11" />
+        </label>
+        <label>
+          Do
+          <input bind:value={godziny.pozaSezonem.do} inputmode="decimal" placeholder="30.04" />
+        </label>
+      </div>
+      <label class="pole-wyboru">
+        <input type="checkbox" bind:checked={godziny.pozaSezonem.dojazdZamkniety} />
+        Droga dojazdowa zamknięta
+      </label>
+    {/if}
+  {:else if pole === "ceny"}
     {#each ceny as cena, numer (numer)}
       <div class="pola">
         <label>
@@ -243,6 +383,38 @@
 
   .pola .kwota {
     flex: 0 0 80px;
+  }
+
+  h3 {
+    margin: 4px 0 -4px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tekst-cichy);
+  }
+
+  .grupa {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f7f5ef;
+  }
+
+  .grupa .pola label {
+    flex: 1 1 0;
+  }
+
+  .usun-grupe {
+    align-self: flex-start;
+    min-block-size: 40px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #7a1d12;
+    font: 600 13px var(--font-tekst);
+    cursor: pointer;
   }
 
   .usun-wiersz {

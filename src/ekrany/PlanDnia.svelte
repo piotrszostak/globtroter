@@ -36,15 +36,12 @@
   let blad = $state<string | null>(null);
   let rozwinietyPunktId = $state<string | null>(null);
   let otwarteSzczegoly = $state<string | null>(null);
-  let poprawiane = $state<{ atrakcjaId: string; pole: Exclude<PolePoprawki, "godziny"> } | null>(
-    null,
-  );
+  let poprawiane = $state<{ atrakcjaId: string; pole: PolePoprawki } | null>(null);
   const poprawianaAtrakcja = $derived(
     poprawiane && atrakcje.find((atrakcja) => atrakcja.id === poprawiane?.atrakcjaId),
   );
 
   function popraw(atrakcjaId: string, pole: PolePoprawki) {
-    if (pole === "godziny") return;
     formularzOtwarty = false;
     poprawiane = { atrakcjaId, pole };
   }
@@ -256,9 +253,7 @@
                               · {dataPolska(zrodlo.sprawdzono)}
                             </p>
                           {/each}
-                          {#if wiersz.pole !== "godziny"}
-                            <button type="button" class="popraw" onclick={() => popraw(atrakcja.id, wiersz.pole)}>Popraw</button>
-                          {/if}
+                          <button type="button" class="popraw" onclick={() => popraw(atrakcja.id, wiersz.pole)}>Popraw</button>
                         </div>
                       {/if}
                     </div>
