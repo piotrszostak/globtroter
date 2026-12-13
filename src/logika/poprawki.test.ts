@@ -189,4 +189,16 @@ describe("własne poprawki danych atrakcji", () => {
       ),
     ).toThrow("Podaj nazwę atrakcji");
   });
+
+  it("pusta poprawka zasad zostawia ślad poprawki", () => {
+    const zasady = atrakcjaPo([poprawka({ pole: "zasady", wartosc: [] })])?.zasady;
+    expect(zasady).toEqual([
+      {
+        wartosc: null,
+        zrodlo: ZRODLO_NA_MIEJSCU,
+        sprawdzono: "2027-03-01",
+        poprawka: "dolina/szczeliniec/zasady",
+      },
+    ]);
+  });
 });

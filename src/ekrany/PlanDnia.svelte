@@ -313,13 +313,16 @@
     {/if}
 
     {#if poprawiane && poprawianaAtrakcja}
-      <FormularzPoprawki
-        atrakcja={poprawianaAtrakcja}
-        regionId={podroz.regionId}
-        pole={poprawiane.pole}
-        onZapisz={zapiszPoprawke}
-        onAnuluj={() => (poprawiane = null)}
-      />
+      <!-- Nowy formularz przy każdej atrakcji i polu: pola startują od jej danych. -->
+      {#key `${poprawiane.atrakcjaId}/${poprawiane.pole}`}
+        <FormularzPoprawki
+          atrakcja={poprawianaAtrakcja}
+          regionId={podroz.regionId}
+          pole={poprawiane.pole}
+          onZapisz={zapiszPoprawke}
+          onAnuluj={() => (poprawiane = null)}
+        />
+      {/key}
     {/if}
 
     {#if formularzOtwarty}

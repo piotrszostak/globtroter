@@ -149,7 +149,14 @@ function zastosuj(atrakcja: Atrakcja, poprawka: Poprawka): Atrakcja {
     case "parking":
       return { ...atrakcja, parking: zPoprawki(poprawka.wartosc) };
     case "zasady":
-      return { ...atrakcja, zasady: poprawka.wartosc.map((zasada) => zPoprawki(zasada)) };
+      // Pusta lista też musi nieść klucz poprawki, żeby dało się wrócić do zasad z pliku.
+      return {
+        ...atrakcja,
+        zasady:
+          poprawka.wartosc.length > 0
+            ? poprawka.wartosc.map((zasada) => zPoprawki(zasada))
+            : [zPoprawki<string>(null)],
+      };
   }
 }
 
