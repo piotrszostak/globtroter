@@ -33,6 +33,8 @@ Pułapki:
 - Chipy punktu w planie dnia są kluczowane po `rodzaj` ostrzeżenia: jeden punkt nie może dostać dwóch ostrzeżeń tego samego rodzaju (Svelte rzuci błąd), nowy komunikat = nowy rodzaj.
 - Do sprawdzania ostrzeżeń w podglądzie wczytaj próbną podróż przez „Wczytaj z pliku” (wzór: `src/logika/przyklady/kopia-wersja-1.json`), a po sprawdzeniu ją usuń.
 - Przed `/code-review` nowe pliki dodaj `git add -N src`, inaczej nie trafią do przeglądanego diffu.
+- Baza IndexedDB tylko dokłada magazyny: nowa zmiana = `WERSJA_BAZY` + 1 i gałąź `oldVersion < N` w `src/baza/baza-podrozy.ts`; nigdy nie przebudowuj starych magazynów.
+- Formularz, który bierze wartości startowe przez `untrack` (np. `FormularzPoprawki`), owijaj w `{#key}` po tym, co edytuje – inaczej zachowa pola poprzedniej atrakcji.
 - Bramka odrzuca commit, gdy w `src` zostały zmiany spoza niego (także nowe pliki): przy kilku naprawach naraz odłóż pozostałe `git stash push -u -- <pliki>` (wcześniej cofnij `git add -N` przez `git reset -- <pliki>`), commituj po jednej i przywróć `git stash pop`.
 
 # Jak ze mną pracować
