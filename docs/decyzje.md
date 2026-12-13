@@ -157,8 +157,10 @@ Nowy powód do zmiany kolejności z wpisu „Plan rozwoju”: plan dnia nie licz
 | Dane przed wyjazdem | Stały krok tydzień przed wyjazdem: oficjalne strony, poprawki danych | Dane sprawdzone w 2026, wyjazd w 2027; otwarcie sezonu PNGS nieogłoszone | Bez przeglądu |
 | Hel i Kampinos | Zmiana kształtu godzin dotyka poprawek i własnych atrakcji użytkownika → karta decyzji i test wczytania kopii w wersji 2; przy tym decyzja o usuwaniu własnej atrakcji | Zasada: format danych użytkownika tylko kartą | – |
 
+Odpowiedzi użytkownika (2026-12-13):
+- Pierwszy wyjazd dopiero, gdy aplikacja będzie sprawna – bez terminu i pośpiechu; kolejność zostaje jak wyżej.
+
 Otwarte pytania (do użytkownika):
-- Dokąd i kiedy pierwszy wyjazd – może przesunąć F albo wzmocnić atrakcje całoroczne.
 - Auto czy pociąg – przy aucie pociągi (G) zaczynają się od przycisku do portalu przewoźnika online, offline później.
 
 Założenia (agent):
