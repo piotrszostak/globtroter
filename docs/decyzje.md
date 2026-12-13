@@ -189,3 +189,9 @@ Założenia (agent):
 - Poprawka projektu: `narzedzia/package.json` z `"type": "commonjs"`, bo narzędzie stylów używa `require`, a `package.json` projektu ma `"type": "module"` – bez niej bramka blokowałaby każdy commit ze stylami. Plik narzędzia zostaje jak we wzorze. Wybór użytkownika.
 - Odrzucone: bramka bez sprawdzania stylów.
 - Pominięte: nic.
+
+## 2026-12-13 · Aktualizacja z centrali 7ce0c3c → 5f42e77
+
+- Wybór: w `CLAUDE.md` nowy `cel: projekt` w propozycjach do centrali i wyjątki w ustawieniach jako propozycja wgrywana w edytorze centrali przyciskiem „Wgraj do projektu” (zamiast fragmentu do ręcznego wklejenia). Skill `aktualizuj-projekt`, `narzedzia/README.md` i `narzedzia/package.json` naniósł wcześniej edytor centrali; `package.json` we wzorze to ta sama poprawka, którą projekt miał już od poprzedniej aktualizacji.
+- Bez zmian: opis projektu, pułapki i dwie zasady, których wzór już nie ma („Dalej / kontynuuj…”, „Bash bez zbędnych zgód”) – ta aktualizacja ich nie dotyczyła. Ustawienia i hooki bez zmian.
+- Pominięte: nic.
