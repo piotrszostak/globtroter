@@ -13,6 +13,7 @@ Biblioteki wybrane: `docs/decyzje.md` (2026-12-12 · Biblioteka mapy) – jeszcz
 
 ## Plastry (każdy z testami, podglądem i commitem)
 B1. Plik mapy poza paczką: wyjąć `public/mapy` z budowania; miejsce pliku do pobrania – karta decyzji (Codeberg albo GitHub Releases, `docs/badania/zrodla-licencje.md`); pobieranie z paskiem postępu i zapis w telefonie (rozważyć OPFS + `FileSource` z pmtiles); instalacja `maplibre-gl` 6.22.0 i `pmtiles` 4.5.0 (dokładne wersje); sprawdzić, czy plik ma restauracje, noclegi i parkingi przy przybliżeniu 14.
+   Wynik B1 (2026-12-13): hosting GitHub Pages (aplikacja i mapa pod jednym adresem, `npm run wydanie` → gałąź `gh-pages`); zapis w OPFS, mapa dla MapLibre przez `FileSource`; wiersz „Mapa regionu offline” pod tytułem podróży. Plik przy z14 ma hotele i pensjonaty, restauracje rzadko, parkingów brak (POI Protomaps są przerzedzone do z15) → filtry B3 potrzebują osobnego wycinka OSM albo pliku do z15.
 B2. Położenie atrakcji Doliny Kłodzkiej (współrzędne z OSM, numer obiektu i data sprawdzenia; nie zgadywać, logika z testami); fonty napisów mapy w aplikacji (OFL 1.1, opisane w licencjach); ekran mapy z pinezkami dnia i panelem; „Moja pozycja”; „Otwórz w innej aplikacji”.
 B3. Filtry Jedzenie / Noclegi / Parkingi (z pliku mapy albo osobnego wycinka OSM – wynik z B1); „wskaż na mapie” dla własnych atrakcji (zmiana zapisu użytkownika → karta decyzji i test starej kopii).
 Na koniec: krótki test na prawdziwym telefonie (`/na-telefonie`).

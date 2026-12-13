@@ -3,6 +3,8 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Adresy względne: ta sama paczka działa pod localhost:4173/ i pod piotrszostak.github.io/globtroter/.
+  base: "./",
   plugins: [
     svelte(),
     VitePWA({
@@ -15,7 +17,8 @@ export default defineConfig({
         short_name: "Globtroter",
         description: "Planer podróży, który działa bez sieci",
         lang: "pl",
-        start_url: "/",
+        start_url: "./",
+        scope: "./",
         display: "standalone",
         theme_color: "#1F3B4A",
         background_color: "#F7F3EA",

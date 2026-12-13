@@ -17,6 +17,7 @@
   } from "../logika/poprawki";
   import type { Atrakcja, Region } from "../logika/region";
   import FormularzPoprawki from "./FormularzPoprawki.svelte";
+  import WierszMapy from "./WierszMapy.svelte";
 
   type Wlasciwosci = {
     podroz: Podroz;
@@ -178,6 +179,10 @@
       {#if podroz.dni[0]}· {zakresDat(podroz.dni[0].data, podroz.dni.at(-1)?.data ?? podroz.dni[0].data)}{/if}
     </p>
     <h1 id="tytul-podrozy">{podroz.nazwa}</h1>
+
+    {#if region?.mapaBajty}
+      <WierszMapy regionId={region.id} bajty={region.mapaBajty} />
+    {/if}
 
     <div class="dni" role="group" aria-label="Dni podróży">
       {#each podroz.dni as kandydat (kandydat.data)}

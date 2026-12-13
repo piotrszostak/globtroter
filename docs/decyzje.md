@@ -195,3 +195,15 @@ Założenia (agent):
 - Wybór: w `CLAUDE.md` nowy `cel: projekt` w propozycjach do centrali i wyjątki w ustawieniach jako propozycja wgrywana w edytorze centrali przyciskiem „Wgraj do projektu” (zamiast fragmentu do ręcznego wklejenia). Skill `aktualizuj-projekt`, `narzedzia/README.md` i `narzedzia/package.json` naniósł wcześniej edytor centrali; `package.json` we wzorze to ta sama poprawka, którą projekt miał już od poprzedniej aktualizacji.
 - Bez zmian: opis projektu, pułapki i dwie zasady, których wzór już nie ma („Dalej / kontynuuj…”, „Bash bez zbędnych zgód”) – ta aktualizacja ich nie dotyczyła. Ustawienia i hooki bez zmian.
 - Pominięte: nic.
+
+## 2026-12-13 · Hosting aplikacji i pliku mapy (B1)
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Hosting | GitHub Pages (`piotrszostak.github.io/globtroter/`): aplikacja i pliki map pod jednym adresem | Pliki wydań Codeberg i GitHub nie mają nagłówka `Access-Control-Allow-Origin` (sprawdzone `curl` 2026-12-13), więc aplikacja nie pobrałaby z nich mapy; ten sam adres omija problem i daje aplikacji adres w sieci. Wybór użytkownika | Codeberg Pages (europejskie, rekomendowane); tylko lokalnie |
+
+| Pobieranie mapy | Wiersz „Mapa regionu offline · Pobierz · 24 MB” pod tytułem podróży, z paskiem postępu; po pobraniu „Mapa regionu w telefonie” (w B2 tu przycisk „Mapa”) | Widać go tam, gdzie mapa jest potrzebna; pobranie raz na region. Wybór użytkownika | Sekcja na liście podróży; pole w formularzu nowej podróży |
+
+- Mapa zapisywana w prywatnej pamięci strony (OPFS), nie w IndexedDB: jeden duży plik, który MapLibre czyta przez `FileSource` z pmtiles; zapis trafia do pliku dopiero po całym pobraniu. (założenie)
+- Aplikacja budowana z adresami względnymi (`base: "./"`), żeby ta sama paczka działała pod `localhost:4173` i na GitHub Pages. (założenie)
+- Plik mapy nie trafia do gita gałęzi `main`; leży w wydaniu na gałęzi `gh-pages`, które przygotowuje agent, a wypycha użytkownik. (założenie)

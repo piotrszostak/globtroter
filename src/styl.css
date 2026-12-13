@@ -6,6 +6,15 @@
   --tekst: #16262f;
   --tekst-cichy: #5a6b73;
   --promien-panelu: 28px;
+  /* Wartości z istniejących ekranów (uwaga, przycisk „Popraw”, błąd), dla nowych elementów. */
+  --tlo-uwagi: #eaf1ee;
+  --tlo-bledu: #fde2df;
+  --tekst-bledu: #7a1d12;
+  --promien-ramki: 14px;
+  --promien-przycisku: 18px;
+  --odstep-s: 8px;
+  --odstep-m: 12px;
+  --odstep-przycisku: 14px;
   --font-tekst: "Inter Variable", system-ui, sans-serif;
   --font-tytul: "Fraunces Variable", Georgia, serif;
   font-family: var(--font-tekst);
