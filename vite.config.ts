@@ -34,7 +34,12 @@ export default defineConfig({
         // Pliki mapy regionów nie wchodzą do paczki aplikacji (pobierane osobno, docs/plany/mapa.md).
         // Fonty tylko z alfabetem łacińskim (z polskimi znakami); inne alfabety aplikacja nie wyświetla.
         // Fonty napisów i ikony mapy (mapa-zasoby/) też offline; sam plik mapy pobiera przycisk w planie.
-        globPatterns: ["**/*.{js,css,html}", "**/*latin*.woff2", "mapa-zasoby/**/*.{pbf,png,json}"],
+        globPatterns: [
+          "**/*.{js,css,html}",
+          "**/*latin*.woff2",
+          "mapa-zasoby/**/*.{pbf,png,json}",
+          "miejsca/*.json",
+        ],
       },
     }),
   ],

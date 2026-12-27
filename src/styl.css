@@ -24,6 +24,13 @@
   /* Z makiety „Mapa dnia”: cień przycisków i pinezek nad mapą, cień panelu. */
   --cien-nad-mapa: 0 2px 6px rgb(22 38 47 / 20%);
   --cien-panelu: 0 -4px 20px rgb(22 38 47 / 15%);
+  /* Filtry mapy z makiety; jedzenie w kolorze akcentu. */
+  --kolor-jedzenia: #f2b84b;
+  --kolor-noclegow: #3e7c74;
+  --kolor-parkingow: #2f6fb0;
+  --ramka-pola: #d5dcda;
+  /* Przycisk 44px nad mapą + odstępy z obu stron. */
+  --obok-przycisku-mapy: 76px;
   --font-tekst: "Inter Variable", system-ui, sans-serif;
   --font-tytul: "Fraunces Variable", Georgia, serif;
   font-family: var(--font-tekst);

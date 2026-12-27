@@ -212,3 +212,9 @@ Założenia (agent):
 - Położenia atrakcji z obiektów OSM (kasa albo wejście, gdy są w OSM; inaczej środek obiektu). Szczeliniec: środek rezerwatu, bo kasa w OSM ma uwagę o złym położeniu. (założenie)
 - Fonty napisów i ikony mapy w paczce aplikacji (`public/mapa-zasoby/`, źródło w `ZRODLA.md`), w pamięci offline. (założenie)
 - Plik mapy nie trafia do gita gałęzi `main`; leży w wydaniu na gałęzi `gh-pages`, które przygotowuje agent, a wypycha użytkownik. (założenie)
+
+## 2026-12-27 · Filtry mapy (B3, pierwsza część)
+
+- Przełączniki Atrakcje, Jedzenie, Noclegi i Parkingi nad mapą, kolory z makiety „Mapa dnia”; na start włączone wszystko poza noclegami; kółka od przybliżenia 11, po stuknięciu dymek z nazwą, datą danych i „Otwórz w innej aplikacji”. (założenie)
+- Miejsca z osobnego wycinka OSM (`npm run miejsca`, Overpass API → `public/miejsca/<region>.json`, w gicie i w pamięci offline), bo plik mapy nie ma parkingów, a restauracje rzadko (wynik B1). Parkingi prywatne i tylko dla klientów pominięte. (założenie)
+- Hotel z restauracją ma dwa wpisy, po jednym w każdym filtrze; niepełna odpowiedź Overpass nie nadpisuje pliku. (założenie)

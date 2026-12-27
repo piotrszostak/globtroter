@@ -1,7 +1,7 @@
 # Plan: plaster „Mapa” (makieta 2)
 
-Stan: 2026-12-13, plan poprawiony po przeglądzie (trzy plastry), czeka na „ok” użytkownika.
-Biblioteki wybrane: `docs/decyzje.md` (2026-12-12 · Biblioteka mapy) – jeszcze nie zainstalowane.
+Stan: 2026-12-27, B1 i B2 zrobione, z B3 zrobione filtry; stan kroków w `docs/plan.md`.
+Biblioteki: `docs/decyzje.md` (2026-12-12 · Biblioteka mapy).
 
 ## Co zobaczy użytkownik
 - Przy regionie przycisk „Pobierz mapę regionu” (ok. 24 MB, raz, potem offline); mapa nie siedzi w paczce aplikacji.
@@ -16,6 +16,7 @@ B1. Plik mapy poza paczką: wyjąć `public/mapy` z budowania; miejsce pliku do 
    Wynik B1 (2026-12-13): hosting GitHub Pages (aplikacja i mapa pod jednym adresem, `npm run wydanie` → gałąź `gh-pages`); zapis w OPFS, mapa dla MapLibre przez `FileSource`; wiersz „Mapa regionu offline” pod tytułem podróży. Plik przy z14 ma hotele i pensjonaty, restauracje rzadko, parkingów brak (POI Protomaps są przerzedzone do z15) → filtry B3 potrzebują osobnego wycinka OSM albo pliku do z15.
 B2. Położenie atrakcji Doliny Kłodzkiej (współrzędne z OSM, numer obiektu i data sprawdzenia; nie zgadywać, logika z testami); fonty napisów mapy w aplikacji (OFL 1.1, opisane w licencjach); ekran mapy z pinezkami dnia i panelem; „Moja pozycja”; „Otwórz w innej aplikacji”.
 B3. Filtry Jedzenie / Noclegi / Parkingi (z pliku mapy albo osobnego wycinka OSM – wynik z B1); „wskaż na mapie” dla własnych atrakcji (zmiana zapisu użytkownika → karta decyzji i test starej kopii).
+   Filtry (2026-12-27): osobny wycinek OSM, odświeżany `npm run miejsca`; „wskaż na mapie” czeka na kartę decyzji.
 Na koniec: krótki test na prawdziwym telefonie (`/na-telefonie`).
 
 Podagenci: w B2 położenia atrakcji równolegle z ekranem mapy.

@@ -6,7 +6,8 @@
   import { FileSource, PMTiles, Protocol } from "pmtiles";
   import { onDestroy } from "svelte";
   import { katalogMapWPrzegladarce, mapaRegionu } from "../baza/mapy-regionow";
-  import { etykietaDnia } from "../logika/daty";
+  import { dataPolska, etykietaDnia } from "../logika/daty";
+  import { czytajMiejsca, type RodzajMiejsca } from "../logika/miejsca-osm";
   import { adresInnejAplikacji, obszarPinezek, pinezkiDnia, type Pinezka } from "../logika/mapa-dnia";
   import type { Dzien } from "../logika/podroz";
   import type { Region } from "../logika/region";
@@ -22,10 +23,20 @@
 
   const { pinezki, bezPolozenia } = $derived(pinezkiDnia(dzien, dane?.atrakcje ?? []));
 
+  /** Filtry z makiety „Mapa dnia”; kolory w zmiennych CSS z `styl.css`. */
+  const FILTRY_MIEJSC: { rodzaj: RodzajMiejsca; etykieta: string; zmienna: string; bezNazwy: string }[] = [
+    { rodzaj: "jedzenie", etykieta: "Jedzenie", zmienna: "--kolor-jedzenia", bezNazwy: "Lokal bez nazwy" },
+    { rodzaj: "noclegi", etykieta: "Noclegi", zmienna: "--kolor-noclegow", bezNazwy: "Nocleg bez nazwy" },
+    { rodzaj: "parkingi", etykieta: "Parkingi", zmienna: "--kolor-parkingow", bezNazwy: "Parking" },
+  ];
+  let widoczne = $state({ atrakcje: true, jedzenie: true, noclegi: false, parkingi: true });
+  let miejscaGotowe = $state(false);
+  let pobranoMiejsca = "";
+
   let kontener = $state<HTMLDivElement>();
   let blad = $state<string | null>(null);
   let mapa: maplibregl.Map | undefined;
-  let znaczniki: { pinezka: Pinezka; znacznik: maplibregl.Marker }[] = [];
+  let znaczniki = $state.raw<{ pinezka: Pinezka; znacznik: maplibregl.Marker }[]>([]);
 
   // Protokół „pmtiles://” rejestrujemy raz na całą aplikację (wymóg biblioteki pmtiles).
   const protokol = new Protocol();
@@ -101,6 +112,95 @@
         .addTo(mapa as maplibregl.Map);
       return { pinezka, znacznik };
     });
+
+    const gotowa = mapa;
+    gotowa.on("load", () => void dodajMiejsca(gotowa));
+  }
+
+  /** Lokale, noclegi i parkingi z wycinka OSM jako kółka; region bez pliku zostaje z samymi atrakcjami. */
+  async function dodajMiejsca(m: maplibregl.Map) {
+    const odpowiedz = await fetch(`${import.meta.env.BASE_URL}miejsca/${regionId}.json`).catch(() => undefined);
+    if (zamkniety || !odpowiedz?.ok) return;
+    const plik = czytajMiejsca(await odpowiedz.json().catch(() => null));
+    if (zamkniety || plik.miejsca.length === 0) return;
+    pobranoMiejsca = plik.pobrano;
+    m.addSource("miejsca", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: plik.miejsca.map((miejsce) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [miejsce.lon, miejsce.lat] },
+          properties: miejsce,
+        })),
+      },
+    });
+    const css = getComputedStyle(document.documentElement);
+    for (const filtr of FILTRY_MIEJSC) {
+      m.addLayer({
+        id: `miejsca-${filtr.rodzaj}`,
+        type: "circle",
+        source: "miejsca",
+        minzoom: 11,
+        filter: ["==", ["get", "rodzaj"], filtr.rodzaj],
+        layout: { visibility: widoczne[filtr.rodzaj] ? "visible" : "none" },
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 15, 8],
+          "circle-color": css.getPropertyValue(filtr.zmienna).trim(),
+          "circle-stroke-color": css.getPropertyValue("--bialy").trim(),
+          "circle-stroke-width": 1.5,
+        },
+      });
+    }
+    // Jedna obsługa dla wszystkich warstw: schronisko jest i lokalem, i noclegiem, a dymek ma być jeden.
+    const warstwy = FILTRY_MIEJSC.map((filtr) => `miejsca-${filtr.rodzaj}`);
+    m.on("click", warstwy, (zdarzenie) => {
+      // Stuknięcie w pinezkę atrakcji otwiera jej dymek; kółko pod spodem ma wtedy milczeć.
+      if ((zdarzenie.originalEvent.target as Element).closest(".maplibregl-marker")) return;
+      const cecha = zdarzenie.features?.[0];
+      const filtr = FILTRY_MIEJSC.find((f) => f.rodzaj === cecha?.properties.rodzaj);
+      if (!cecha || !filtr || cecha.geometry.type !== "Point") return;
+      const [lon, lat] = cecha.geometry.coordinates as [number, number];
+      const nazwa = typeof cecha.properties.nazwa === "string" ? cecha.properties.nazwa : filtr.bezNazwy;
+      new maplibregl.Popup({ closeButton: false })
+        .setLngLat([lon, lat])
+        .setDOMContent(dymekMiejsca(nazwa, filtr.etykieta, { lat, lon }))
+        .addTo(m);
+    });
+    miejscaGotowe = true;
+  }
+
+  $effect(() => {
+    if (!miejscaGotowe || !mapa) return;
+    for (const filtr of FILTRY_MIEJSC) {
+      mapa.setLayoutProperty(`miejsca-${filtr.rodzaj}`, "visibility", widoczne[filtr.rodzaj] ? "visible" : "none");
+    }
+  });
+
+  // Osobno od miejsc: przełącznik „Atrakcje” działa też w regionie bez pliku miejsc.
+  $effect(() => {
+    const pokazane = widoczne.atrakcje;
+    for (const { znacznik } of znaczniki) {
+      znacznik.getElement().hidden = !pokazane;
+      if (!pokazane && znacznik.getPopup()?.isOpen()) znacznik.togglePopup();
+    }
+  });
+
+  function dymekMiejsca(nazwa: string, rodzaj: string, polozenie: { lat: number; lon: number }): HTMLElement {
+    const calosc = document.createElement("div");
+    calosc.className = "dymek";
+    const tytul = document.createElement("p");
+    tytul.className = "dymek-nazwa";
+    tytul.textContent = nazwa;
+    const opis = document.createElement("p");
+    opis.className = "dymek-godzina";
+    opis.textContent = `${rodzaj} · dane OSM z ${dataPolska(pobranoMiejsca)}`;
+    const link = document.createElement("a");
+    link.className = "dymek-link";
+    link.href = adresInnejAplikacji(polozenie, nazwa);
+    link.textContent = "Otwórz w innej aplikacji";
+    calosc.append(tytul, opis, link);
+    return calosc;
   }
 
   function elementPinezki(pinezka: Pinezka): HTMLElement {
@@ -132,6 +232,7 @@
   function pokaz(pinezka: Pinezka) {
     const wpis = znaczniki.find((z) => z.pinezka.punktId === pinezka.punktId);
     if (!mapa || !wpis) return;
+    widoczne.atrakcje = true;
     mapa.flyTo({ center: [pinezka.polozenie.lon, pinezka.polozenie.lat], zoom: Math.max(mapa.getZoom(), 14) });
     if (!wpis.znacznik.getPopup()?.isOpen()) wpis.znacznik.togglePopup();
   }
@@ -143,6 +244,24 @@
   <button type="button" class="okragly" aria-label="Wróć do planu dnia" onclick={onWroc}>
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
   </button>
+
+  <div class="filtry" role="group" aria-label="Co pokazać na mapie">
+    <button type="button" class="filtr" aria-pressed={widoczne.atrakcje} onclick={() => (widoczne.atrakcje = !widoczne.atrakcje)}>
+      <span class="kropka atrakcje"></span>Atrakcje
+    </button>
+    {#if miejscaGotowe}
+      {#each FILTRY_MIEJSC as filtr (filtr.rodzaj)}
+        <button
+          type="button"
+          class="filtr"
+          aria-pressed={widoczne[filtr.rodzaj]}
+          onclick={() => (widoczne[filtr.rodzaj] = !widoczne[filtr.rodzaj])}
+        >
+          <span class="kropka {filtr.rodzaj}"></span>{filtr.etykieta}
+        </button>
+      {/each}
+    {/if}
+  </div>
 
   <section class="panel" aria-labelledby="tytul-mapy">
     <p class="nadtytul">Mapa dnia</p>
@@ -208,6 +327,60 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+  }
+
+  .filtry {
+    position: absolute;
+    inset-block-start: var(--odstep-l);
+    inset-inline: var(--obok-przycisku-mapy);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-s);
+  }
+
+  .filtr {
+    min-block-size: 36px;
+    padding: 0 var(--odstep-m);
+    border: 1px solid var(--ramka-pola);
+    border-radius: var(--promien-przycisku);
+    background: var(--bialy);
+    color: var(--tekst);
+    font: 500 13px var(--font-tekst);
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-s);
+    box-shadow: var(--cien-nad-mapa);
+    cursor: pointer;
+  }
+
+  .filtr[aria-pressed="true"] {
+    border-color: var(--granat);
+    background: var(--granat);
+    color: var(--bialy);
+    font-weight: 600;
+  }
+
+  .kropka {
+    inline-size: 10px;
+    block-size: 10px;
+    border: 1.5px solid var(--bialy);
+    border-radius: 50%;
+  }
+
+  .kropka.atrakcje {
+    background: var(--granat);
+  }
+
+  .kropka.jedzenie {
+    background: var(--kolor-jedzenia);
+  }
+
+  .kropka.noclegi {
+    background: var(--kolor-noclegow);
+  }
+
+  .kropka.parkingi {
+    background: var(--kolor-parkingow);
   }
 
   .panel {
@@ -341,6 +514,10 @@
   .mapa :global(.maplibregl-ctrl-top-right) {
     inset-block-start: var(--odstep-l);
     inset-inline-end: var(--odstep-l);
+  }
+
+  .mapa :global(.maplibregl-ctrl-top-right .maplibregl-ctrl) {
+    margin: 0 0 var(--odstep-s);
   }
 
   .mapa :global(.maplibregl-ctrl-group) {

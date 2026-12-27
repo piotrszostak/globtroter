@@ -11,7 +11,8 @@
     "test": "vitest run",
     "formatuj": "oxfmt src index.html vite.config.ts svelte.config.js package.json tsconfig.json",
     "sprawdz": "oxfmt --check src index.html vite.config.ts svelte.config.js package.json tsconfig.json && oxlint --type-aware --deny-warnings src && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && vitest run",
-    "wydanie": "vite build && node skrypty/wydanie-pages.js"
+    "wydanie": "vite build && node skrypty/wydanie-pages.js",
+    "miejsca": "NODE_USE_ENV_PROXY=1 node skrypty/miejsca-osm.ts"
   },
   "dependencies": {
     "@protomaps/basemaps": "5.7.2",
