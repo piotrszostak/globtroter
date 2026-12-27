@@ -12,6 +12,8 @@ Komendy:
 - formatowanie: `npm run formatuj`
 - sprawdź wszystko (to samo robi bramka): `npm run sprawdz`
 - zbuduj: `npm run build` (wynik w `dist/`)
+- odśwież lokale, noclegi i parkingi na mapie: `npm run miejsca` (sieć: overpass-api.de; wynik w `public/miejsca/`, w gicie)
+- wydanie: `npm run wydanie` po commicie (lokalna gałąź `gh-pages`; wypycha użytkownik)
 
 Mapa katalogów:
 - `src/logika/` – czysta logika w TS z testami obok (`*.test.ts`), bez Svelte, żeby przeszła do wersji natywnej
