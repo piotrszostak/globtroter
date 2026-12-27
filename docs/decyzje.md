@@ -218,3 +218,13 @@ Założenia (agent):
 - Przełączniki Atrakcje, Jedzenie, Noclegi i Parkingi nad mapą, kolory z makiety „Mapa dnia”; na start włączone wszystko poza noclegami; kółka od przybliżenia 11, po stuknięciu dymek z nazwą, datą danych i „Otwórz w innej aplikacji”. (założenie)
 - Miejsca z osobnego wycinka OSM (`npm run miejsca`, Overpass API → `public/miejsca/<region>.json`, w gicie i w pamięci offline), bo plik mapy nie ma parkingów, a restauracje rzadko (wynik B1). Parkingi prywatne i tylko dla klientów pominięte. (założenie)
 - Hotel z restauracją ma dwa wpisy, po jednym w każdym filtrze; niepełna odpowiedź Overpass nie nadpisuje pliku. (założenie)
+
+## 2026-12-27 · Odpowiedzi użytkownika: motyw, położenie, dane, dojazd
+
+| Temat | Decyzja | Powód | Odrzucone |
+|---|---|---|---|
+| Wygląd nocą | Aplikacja ma tryb dzienny i nocny (własny ciemny motyw) | Wybór użytkownika; Brave sam przyciemnia stronę bez własnego motywu | Wymuszony jasny wygląd |
+| „Wskaż na mapie” | Nowe, nieobowiązkowe pole położenia we własnej atrakcji; zgodność ze starymi kopiami nie jest wymagana przy tej zmianie | Wybór użytkownika | – |
+| Własna atrakcja bez danych | „Godziny nieznane” zamiast „Dane sprawdzone <dziś>” | Ekran nie sugeruje sprawdzenia, którego nie było | Zostawić datę |
+| Karta, pola daty i godziny, komunikat „Popraw” | Najpierw szkice, potem kod | Wybór użytkownika | Od razu kod |
+| Dojazd | Auto; pociągi (G) zaczynają się od linku do przewoźnika | Odpowiedź na otwarte pytanie z 2026-12-13 | Pełne rozkłady offline na start |
